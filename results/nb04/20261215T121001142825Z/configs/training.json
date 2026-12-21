@@ -1,0 +1,53 @@
+{
+  "seeds": [
+    42
+  ],
+  "max_epochs": 30,
+  "patience": 5,
+  "groups_per_batch": 64,
+  "optimizer": "AdamW",
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "loss": "BCEWithLogitsLoss",
+  "architecture": {
+    "text": {
+      "hidden": [
+        256,
+        64
+      ],
+      "dropout": [
+        0.3,
+        0.0
+      ]
+    },
+    "image": {
+      "hidden": [
+        256,
+        64
+      ],
+      "dropout": [
+        0.3,
+        0.0
+      ]
+    },
+    "concat": {
+      "hidden": [
+        512,
+        128
+      ],
+      "dropout": [
+        0.3,
+        0.2
+      ]
+    }
+  },
+  "preprocessing": "as-stored float32 CLIP vectors, 512 per modality",
+  "logit_threshold": 0.0,
+  "cosine_threshold": -0.3000221252441406,
+  "selection": "max val macro-F1, then min val BCE, then earliest epoch",
+  "labels": {
+    "0": "Pristine",
+    "1": "Falsified"
+  },
+  "dataset": "NewsCLIPpings merged_balanced"
+}

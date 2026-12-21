@@ -1,0 +1,36 @@
+{
+  "image_cosines": {
+    "train:1046": 0.982295036315918,
+    "train:10642": 0.9857248067855835,
+    "train:26974": 0.9987543821334839,
+    "train:33900": 0.9959864020347595,
+    "train:51844": 0.974294126033783,
+    "train:67138": 0.9900608658790588
+  },
+  "image_min_cosine": 0.974294126033783,
+  "image_nearest_is_own_row": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "max_tokens": 77,
+  "minimum_required": {
+    "image": 0.97,
+    "text": 0.999
+  },
+  "preprocessing": "EXIF transpose, RGB, local CLIP processor, L2",
+  "reference_count": 6,
+  "text_cosines": {
+    "train:1046": 0.9999996423721313,
+    "train:10642": 0.999999463558197,
+    "train:26974": 0.9999992251396179,
+    "train:33900": 0.9999987483024597,
+    "train:51844": 0.9999991059303284,
+    "train:67138": 0.9999988079071045
+  },
+  "text_min_cosine": 0.9999987483024597,
+  "transformers": "4.57.6"
+}

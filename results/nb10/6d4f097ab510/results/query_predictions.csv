@@ -1,0 +1,13 @@
+example_id,cosine_score,cosine_prediction,relation_score,relation_prediction,primary,decision
+photo0_own_caption,-0.2582263,1,0.07287698,1,relation,potential mismatch
+photo0_swapped_caption,-0.20585322,1,1.7786632,1,relation,potential mismatch
+photo1_own_caption,-0.31205487,0,-0.43651032,0,relation,no mismatch detected
+photo1_swapped_caption,-0.11662611,1,3.7195194,1,relation,potential mismatch
+photo2_own_caption,-0.292198,1,0.47352183,1,relation,potential mismatch
+photo2_swapped_caption,-0.13651152,1,4.030335,1,relation,potential mismatch
+photo3_own_caption,-0.34381813,0,-0.9602169,0,relation,no mismatch detected
+photo3_swapped_caption,-0.23777205,1,0.29368353,1,relation,potential mismatch
+photo4_own_caption,-0.30203882,0,-0.11549561,0,relation,no mismatch detected
+photo4_swapped_caption,-0.19013558,1,1.9915335,1,relation,potential mismatch
+photo5_own_caption,-0.336299,0,-1.1826378,0,relation,no mismatch detected
+photo5_swapped_caption,-0.21891078,1,0.90986633,1,relation,potential mismatch

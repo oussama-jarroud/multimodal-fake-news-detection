@@ -1,0 +1,73 @@
+{
+  "artifacts": {
+    "bundle/freeze.json": "99d1fcfc135e4b2843967831610aacfdff4097387d250b036792ba0464197799",
+    "bundle/neural.pt": "7f81d843eb76b21e8004012c7773710ad771b9411da138f0c5fe479eb2de16a0",
+    "bundle/newsclip_head.py": "d260c3a53dbe305c6fce43524415def619ded3338cac97de5bd00f5fa5dc897b",
+    "bundle/protocol_checks.py": "e04cb77b5bb0d46fd6718593c99ce97c5d775425763879dd436780f5276001d6",
+    "configs/environment.json": "a1b3842f1ad4d9f1b3606f85a6090a53a232d8d7da118e8bfabd998933b54a0f",
+    "configs/input_sha256.json": "9fd7539abbc527de88db3289f959d2fe766fb6ba645cc1c023a34392e5ad93fb",
+    "configs/training.json": "9cf94bdfee5344dcabda3dff19ad59d773f869caf395a1e5a898518430760d8a",
+    "results/model_comparison.csv": "57aab2245eaff7279373a70d2bf80e7bd30268d579197beb2cd3102420938c4c",
+    "results/paired_intervals.csv": "21289fa86134fceac616f1cd708d8c638247244cad5c023374cde17f5633a0ea",
+    "results/robustness_summary.csv": "12dc251a4645359449ffad07e1cdd3954ad9a5673e2f8c30c04aefa80382b340",
+    "results/selection_report.md": "5c2462c38c00b486d5e4413621d6221075c5b68767d133b475c9bba7334d49c0"
+  },
+  "complete": true,
+  "config": {
+    "bootstrap": 2000,
+    "candidates": [
+      "cosine",
+      "compact",
+      "relation",
+      "compact_rank",
+      "concat04"
+    ],
+    "epochs": 15,
+    "export_seed": 42,
+    "groups_per_batch": 64,
+    "groups_per_strategy": null,
+    "lr": 0.001,
+    "margin": 1.0,
+    "mode": "full",
+    "optimizer": "AdamW",
+    "preprocessing": "unit float32 CLIP features as stored",
+    "primary": "max validation macro-F1, then lower BCE, then earliest",
+    "rank_weight": 0.1,
+    "secondary": "min validation BCE, then earliest",
+    "seeds": [
+      42,
+      123,
+      2024
+    ],
+    "selection": "mean validation macro-F1 at prespecified thresholds; ties in candidate order",
+    "threshold": 0.0,
+    "weight_decay": 0.0001
+  },
+  "inputs": {
+    "dataset_fingerprints.json": "b8f2395719d0b6a4a7b19a6c2d22ae7738c0333fd8ef0a51f7e2730f94b842f7",
+    "evaluation_protocol.json": "76ed002cd0a60f35143b2fc0dfb8f5b8af8b5289fb8c2de6090af635358e0342",
+    "features/train_image.npy": "2b14fa209528777e3dfc12a888777098ac4f3c5c10cad6199688f1dc495448dc",
+    "features/train_manifest.csv": "b1f45d54359732291409cce71dc491f184fc7be4d53440ba7e4ed19a969c1dbf",
+    "features/train_text.npy": "61b0003419e3d3c75194e7e9d38bef24570bf051e7e487087ea4c5877ddc5074",
+    "features/val_image.npy": "2a5e9119fbcd55f2ed6d8ea10e390e080861cbad5ea0fe1bbe33a72f4273d49c",
+    "features/val_manifest.csv": "54fe153962846d4c36e43da9a85723ee08427d02710893c42d0d8e4a065b6e7c",
+    "features/val_text.npy": "eab8850c192ac30ffb121a645ab90be1b6727ecafba0bbd30f04d7383b90f6e2",
+    "research_data.py": "8e32457bd4c7317a65cf0a9552a2a44c4a2cd34dd5dc258375e7e43262ce57f2",
+    "train_annotations.csv": "82690f759a2363cc4aac1cdb298aa2c5d6767fcdbd6ee591889f315f28d09eff",
+    "val_annotations.csv": "cdf82c775e3dc778e0299167592f9de69bc93cfd3ef1f7446a5fa76763915504",
+    "val_slice_membership.csv": "540d592841ab4557f339115a4c1fb85c2bb0b062bcc4518d7d37513cc228019c",
+    "validation_baseline_check.csv": "3c033bd26c33bd9f1b1517045224f5c6b2f38b290e816759db99c13744429e93"
+  },
+  "mode": "full",
+  "neural": "relation",
+  "parents": {
+    "5": "52a0b0981ddb",
+    "6": "080cbc0bff57",
+    "7": "d5e4de7df6f2"
+  },
+  "primary": "relation",
+  "run_id": "8f88409a69f0",
+  "stage": 8,
+  "status": "frozen",
+  "version": "nc-compact-v1"
+}

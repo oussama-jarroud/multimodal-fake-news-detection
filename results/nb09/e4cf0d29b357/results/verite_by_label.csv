@@ -1,0 +1,7 @@
+model,label,target,n,correct_binary_fraction
+cosine,miscaptioned,1,226,0.2831858407079646
+cosine,out-of-context,1,231,0.5454545454545454
+cosine,true,0,226,0.7964601769911505
+relation,miscaptioned,1,226,0.24778761061946902
+relation,out-of-context,1,231,0.48917748917748916
+relation,true,0,226,0.8141592920353983

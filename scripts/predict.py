@@ -1,0 +1,95 @@
+"""Score one or more image + caption pairs with the frozen `relation` model.
+
+For the web application. Requires torch, numpy, transformers and Pillow; CPU is fine.
+
+    python scripts/predict.py photo.jpg "Caption text"
+    python scripts/predict.py photo.jpg "Caption text" --json
+
+From Python:
+    from predict import MismatchDetector
+    detector = MismatchDetector()           # load once at startup
+    detector.predict('photo.jpg', 'caption')
+
+Use the CLIP folder that passed the reference check (data/external/clip_input/clip_local).
+The score is a mismatch logit, not a probability that the news is fake.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = ROOT / 'results/nb08/8f88409a69f0/bundle'
+CLIP = ROOT / 'data/external/clip_input/clip_local'
+
+
+class MismatchDetector:
+    def __init__(self, bundle=BUNDLE, clip=CLIP, device='cpu'):
+        from transformers import CLIPModel, CLIPProcessor
+        bundle = Path(bundle)
+        sys.path.insert(0, str(bundle.resolve()))
+        import newsclip_head as head
+        self.head = head
+        self.spec, models = head.load_bundle(bundle, device)
+        self.name = self.spec['primary']
+        self.model = models[self.name]
+        self.threshold = float(self.spec['thresholds'][self.name])
+        self.device = device
+        self.processor = CLIPProcessor.from_pretrained(str(clip), local_files_only=True, use_fast=False)
+        self.clip = CLIPModel.from_pretrained(str(clip), local_files_only=True, use_safetensors=True).to(device).eval()
+
+    @torch.inference_mode()
+    def embed(self, images, captions):
+        """Same preprocessing as Notebooks 09/10: EXIF transpose, RGB, CLIP processor, L2 norm."""
+        pictures = []
+        for image in images:
+            if not isinstance(image, Image.Image):
+                with Image.open(image) as im:
+                    image = ImageOps.exif_transpose(im).convert('RGB')
+            else:
+                image = ImageOps.exif_transpose(image).convert('RGB')
+            pictures.append(image)
+        inputs = self.processor(text=list(captions), images=pictures, return_tensors='pt', padding=True,
+                                truncation=True, max_length=self.clip.config.text_config.max_position_embeddings)
+        out = self.clip(**inputs.to(self.device), return_dict=True)
+        norm = torch.nn.functional.normalize
+        return (norm(out.text_embeds.float(), dim=1).cpu().numpy(),
+                norm(out.image_embeds.float(), dim=1).cpu().numpy())
+
+    def predict_many(self, images, captions):
+        text, image = self.embed(images, captions)
+        logits = self.head.score(self.model, text, image)
+        cosine = (text * image).sum(1)
+        return [dict(model=self.name, run_id=self.spec['run_id'], input_mode='raw_image_caption',
+                     mismatch_logit=float(z), threshold=self.threshold, flagged=bool(z >= self.threshold),
+                     clip_cosine=float(c),
+                     message='Possible mismatch - check the original source' if z >= self.threshold
+                     else 'No mismatch flagged - context still needs verification')
+                for z, c in zip(logits, cosine)]
+
+    def predict(self, image, caption):
+        return self.predict_many([image], [caption])[0]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('image', type=Path)
+    parser.add_argument('caption')
+    parser.add_argument('--clip', type=Path, default=CLIP)
+    parser.add_argument('--bundle', type=Path, default=BUNDLE)
+    parser.add_argument('--json', action='store_true')
+    args = parser.parse_args()
+    result = MismatchDetector(args.bundle, args.clip).predict(args.image, args.caption)
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(f"{result['message']}  (logit {result['mismatch_logit']:+.4f}, threshold {result['threshold']})")
+
+
+if __name__ == '__main__':
+    main()

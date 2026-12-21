@@ -1,0 +1,30 @@
+{
+  "bootstrap": 2000,
+  "candidates": [
+    "cosine",
+    "compact",
+    "relation",
+    "compact_rank",
+    "concat04"
+  ],
+  "epochs": 15,
+  "export_seed": 42,
+  "groups_per_batch": 64,
+  "groups_per_strategy": null,
+  "lr": 0.001,
+  "margin": 1.0,
+  "mode": "full",
+  "optimizer": "AdamW",
+  "preprocessing": "unit float32 CLIP features as stored",
+  "primary": "max validation macro-F1, then lower BCE, then earliest",
+  "rank_weight": 0.1,
+  "secondary": "min validation BCE, then earliest",
+  "seeds": [
+    42,
+    123,
+    2024
+  ],
+  "selection": "mean validation macro-F1 at prespecified thresholds; ties in candidate order",
+  "threshold": 0.0,
+  "weight_decay": 0.0001
+}
