@@ -1,0 +1,11 @@
+{
+  "stage": 11,
+  "run_id": "fa2a28937943",
+  "complete": true,
+  "chosen": "A2",
+  "go": true,
+  "altered_captions_accepted": false,
+  "test_scored": true,
+  "external_scored": true,
+  "note": "Second use of test and VERITE (first: v1)"
+}

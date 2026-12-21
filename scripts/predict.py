@@ -1,4 +1,4 @@
-"""Score one or more image + caption pairs with the frozen `relation` model.
+"""Score one or more image + caption pairs with the frozen v2 `adapter` model.
 
 For the web application. Requires torch, numpy, transformers and Pillow; CPU is fine.
 
@@ -15,8 +15,8 @@ The score is a mismatch logit, not a probability that the news is fake.
 """
 
 import argparse
+import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +24,7 @@ import torch
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / 'results/nb08/8f88409a69f0/bundle'
+BUNDLE = ROOT / 'results/nb11/fa2a28937943/bundle'      # v2; v1 is results/nb08/8f88409a69f0/bundle
 CLIP = ROOT / 'data/external/clip_input/clip_local'
 
 
@@ -32,8 +32,10 @@ class MismatchDetector:
     def __init__(self, bundle=BUNDLE, clip=CLIP, device='cpu'):
         from transformers import CLIPModel, CLIPProcessor
         bundle = Path(bundle)
-        sys.path.insert(0, str(bundle.resolve()))
-        import newsclip_head as head
+        # Load this bundle's own code, so v1 and v2 can be used side by side.
+        module = importlib.util.spec_from_file_location(f'newsclip_head_{bundle.resolve().parent.name}', bundle/'newsclip_head.py')
+        head = importlib.util.module_from_spec(module)
+        module.loader.exec_module(head)
         self.head = head
         self.spec, models = head.load_bundle(bundle, device)
         self.name = self.spec['primary']

@@ -8,13 +8,13 @@
 |---|---|
 | What did we build? | A model that scores how well one photograph fits one news caption. A higher score indicates a potential mismatch. |
 | What did we train? | Small neural classifiers on precomputed CLIP features. We did not train CLIP itself. |
-| Which model won? | `relation`, a 65,729-parameter neural classifier trained with binary cross-entropy. |
-| Where are the weights? | `results/nb08/8f88409a69f0/bundle/neural.pt` — send the **whole `bundle/`**. |
+| Which model is shipped? | **v2 `adapter`**, 329,733 trainable parameters (Notebook 11, §11b). v1 `relation` (65,729 parameters, Notebooks 05–09) is kept as the comparison and fallback. |
+| Where are the weights? | `results/nb11/fa2a28937943/bundle/` (v2) — send the **whole `bundle/`**. v1: `results/nb08/8f88409a69f0/bundle/`. |
 | Does it work locally? | Yes on stored embeddings. Section 12 reproduces six predictions on CPU. |
-| How well did it do? | Official test: **68.10% accuracy, 0.6810 macro-F1, 0.7645 AUROC, 72.03% paired ranking**. |
-| Do we need to train again? | No. Notebook 08 exported the selected weights; Notebook 09 evaluated them. |
+| How well did it do? | Official test, v2: **72.05% accuracy, 0.7201 macro-F1, 0.8012 AUROC, 78.94% paired ranking**. v1: 68.10%, 0.6810, 0.7645, 72.03%. |
+| Do we need to train again? | No. Notebook 11 froze and evaluated v2. Test and VERITE have now been used twice, so don't tune further against them. |
 | Is the 91 GB archive required? | No. `scripts/stream_visualnews_references.py` streams the start of the archive and recovered 6 pristine training photos after 50 MB. |
-| Is VERITE evaluated? | Yes, on the 683 available-image examples: relation 0.517 macro-F1 / 0.660 AUROC, cosine 0.542 / 0.666. No transfer gain over cosine. |
+| Is VERITE evaluated? | Yes, on the 683 available-image examples: v2 0.525 macro-F1 / 0.661 AUROC, v1 0.517 / 0.660, cosine 0.542 / 0.666. No transfer gain over cosine. |
 
 This guide distinguishes the original [team proposal](MODELING_HANDOFF.md) from the actual Kaggle runs. The saved architecture, configurations and result tables determine what we can report. Paths in code blocks start at the repository root. Data and run artifacts may only exist in the private working copy.
 
@@ -446,7 +446,7 @@ I checked the local `data/external/verite_input.zip` against its CSV. All 683 re
 
 ### Package R: result of the encoder check (December 21)
 
-**How the photos were obtained.** The archive is one sequential tar file that starts with `origin/bbc/images/0038/`. The earlier script chose three targets first, and those were tens of GB deep. `scripts/stream_visualnews_references.py` streams from byte 0 and keeps any image belonging to a distinct pristine training row. It found 6 after 586 entries (50 MB).
+**How the photos were obtained.** The archive is one sequential tar file that starts with `origin/bbc/images/0038/`. The earlier script chose three targets first and issued many small range requests. Reading its code, the likely reason it failed is that those targets were too deep in the archive; the actual failure was not observed. `scripts/stream_visualnews_references.py` streams from byte 0 and keeps any image belonging to a distinct pristine training row. It found 6 after 586 entries (50 MB).
 
 | Reference | Text cosine | Image cosine | Nearest stored train image is its own row |
 |---|---:|---:|---|
@@ -462,7 +462,7 @@ I checked the local `data/external/verite_input.zip` against its CSV. All 683 re
 - **Numeric precision:** fp16 and bf16 do not change the result.
 - **Wrong images:** each fresh image is closest to its own row among all 71,072 stored training images (next best ≤ 0.92).
 
-The remaining gap therefore comes from the image files. The archive's copies (often small 464×261 BBC JPEGs) are not byte-identical to the versions NewsCLIPpings encoded. Measured effect on the classifier: relation logits for the six stored captions shift by 0.00–0.23, and one borderline row crosses the threshold (−0.017 → +0.073).
+The most likely remaining explanation is that the archive's JPEGs (often small 464×261 BBC files) differ from the versions NewsCLIPpings encoded. This was inferred by elimination and could not be confirmed. Measured effect on the classifier: relation logits for the six stored captions shift by 0.00–0.23, and one borderline row crosses the threshold (−0.017 → +0.073).
 
 **Revised rule (a documented deviation, fixed before any VERITE score was computed):** text cosine ≥ 0.999. Image cosine ≥ 0.97, plus the nearest-neighbour identity check. It is implemented identically in `scripts/prepare_external_inputs.py`, NB09 and NB10 and recorded in `configs/encoder_check.json`. Raw-image scores are therefore *approximately* comparable to the stored-feature benchmark, not identical.
 
@@ -531,13 +531,68 @@ Create a separate private Kaggle version of Notebook 09. Attach the **full** Not
 
 **If reference images remain unavailable at submission:** report “External dataset prepared; evaluation pending encoder verification.” Leave external performance blank. The official test is still valid because it used the same precomputed feature pipeline as training. The unanswered question is transfer to raw images and other datasets.
 
+## 11b. Notebook 11 — improved model (v2)
+
+[Open Notebook 11](../notebooks/11_Improved_Adapter_Model.ipynb) · [Validation slices](../results/nb11/fa2a28937943/figures/validation_slices.png) · [Frozen spec](../results/nb11/fa2a28937943/bundle/freeze.json)
+
+### What limited v1
+| Suspect | Evidence (validation) | Verdict |
+|---|---|---|
+| Data preparation | Fresh text vectors match stored ones, photos match their own rows, classes balanced | Not the problem |
+| Amount of data | One-seed macro-F1 with 25 / 50 / 100% of training data: 0.661 / 0.672 / 0.674 | Not the main limit |
+| Parameter count alone | Much larger MLP on the same relation inputs: 0.677 (one seed) | Doesn't help |
+| **Head design** | Learned projection before comparing text and image: 0.711 vs 0.674 | **Main fixable limit** |
+
+**Architecture.** Text and image each go through dropout 0.5 and their own `Linear(512→256)`, then L2 normalisation. The head receives the product, absolute difference, new cosine and original CLIP cosine (514 values) → BatchNorm → 128 → ReLU → dropout 0.5 → 1. BCE loss, AdamW, learning rate 0.001, weight decay 0.05, 12 epochs, small image noise.
+
+### Validation ablation (3-seed means, cutoff 0)
+| Arm | Macro-F1 | AUROC | Paired ranking | Altered-caption AUROC |
+|---|---:|---:|---:|---:|
+| A0: v1 head, retrained | 0.6744 | 0.7524 | 70.96% | 0.634 |
+| A1: adapter | 0.7108 | 0.7901 | 76.99% | 0.612 |
+| **A2: adapter + image noise (shipped)** | **0.7111** | **0.7904** | **77.06%** | 0.614 |
+| A3: A2 + altered-caption negatives | 0.6988 | 0.7794 | 75.66% | 0.691 |
+
+- A2 minus A0: +3.67 pp macro-F1, 95% interval [+2.89, +4.49]. A1 and A2 are effectively tied, so the noise made no measurable difference.
+- **A3 was rejected as a shortcut.** A text-only control reached the same altered-caption AUROC (0.692) without seeing the photo: it detected unnatural edits. A3 also cost 1.2 pp on the main task.
+- Image-only control: 0.532 macro-F1, near chance.
+- Withheld strategies (macro-F1, v1 head → v2): strategy 0 0.487 → 0.543, strategy 1 0.823 → **0.789 (worse)**, strategy 2 0.663 → 0.675, strategy 3 0.603 → 0.612. Mean 0.644 → 0.655.
+
+### Official test (second use of this split)
+| 7,264 rows | Cosine | v1 relation | v2 adapter |
+|---|---:|---:|---:|
+| Accuracy | 65.38% | 68.10% | **72.05%** |
+| Macro-F1 | 0.6528 | 0.6810 | **0.7201** |
+| AUROC | 0.7197 | 0.7645 | **0.8012** |
+| Average precision | 0.7143 | 0.7735 | **0.8155** |
+| Paired ranking | 60.19% | 72.03% | **78.94%** |
+| Same-publisher macro-F1 | 0.6468 | 0.6814 | **0.7081** |
+| Duplicate-excluded macro-F1 | 0.6523 | 0.6806 | **0.7208** |
+| Strategy 0 / 1 / 2 / 3 macro-F1 | 0.501 / 0.835 / 0.648 / 0.621 | 0.534 / **0.845** / 0.691 / 0.653 | **0.637** / 0.830 / **0.729** / **0.685** |
+
+v2 minus v1: +3.92 pp macro-F1 [+3.02, +5.02]. v2 was chosen on validation only, but v1's test result was already known, so disclose this as a second use.
+
+### VERITE (683 available-image rows, second use)
+| Task | Metric | Cosine | v1 | v2 |
+|---|---|---:|---:|---:|
+| All | Accuracy / macro-F1 / AUROC | 54.2% / 0.542 / 0.666 | 51.7% / 0.517 / 0.660 | 52.6% / 0.525 / 0.661 |
+| True vs out-of-context (457) | Accuracy / macro-F1 / AUROC | 67.0% / 0.665 / 0.750 | 65.0% / 0.641 / 0.733 | 67.2% / 0.665 / 0.749 |
+| True vs miscaptioned (452) | Accuracy / macro-F1 / AUROC | 54.0% / 0.507 / 0.581 | 53.1% / 0.490 / 0.586 | 52.4% / 0.479 / 0.571 |
+
+Every v2 difference on VERITE has an interval that includes zero. **The improvement is established on NewsCLIPpings, not across datasets.** The low overall accuracy partly reflects mixing two tasks, with two thirds of rows being mismatches. Out-of-context pairs are the trained task. Miscaptioned pairs keep the right photo and change the claim, which the training data doesn't contain; finding those probably needs external evidence.
+
+### Larger CLIP (ViT-L/14): future work unless Kaggle is fast
+It needs the original photos. The archive ran at 0.07 MB/s from the local machine. `scripts/kaggle_speed_test.py` measures it on Kaggle; about 3 MB/s is needed to finish in one session.
+
 ## 12. Notebook 10 — web application handoff
+
+> **Use v2 for the web app:** `results/nb11/fa2a28937943/bundle/`, which `scripts/predict.py` loads by default. The stored-embedding example below and NB10 document **v1**. The interface is the same.
 
 [Open Notebook 10](../notebooks/10_Verified_Image_Caption_Inference.ipynb) · [Actual loader and architecture](../results/nb08/8f88409a69f0/bundle/newsclip_head.py)
 
 ### What to give your friend today
 
-- Privately transfer the **entire** `results/nb08/8f88409a69f0/bundle/` directory. The loader needs `newsclip_head.py`, `neural.pt` and `freeze.json`. Retain `protocol_checks.py` too. Keep the complete Notebook 08 run separately for Kaggle. Do not send the Notebook 04 baseline weights by mistake.
+- Privately transfer the **entire** `results/nb11/fa2a28937943/bundle/` directory (v2), `scripts/predict.py` and `data/external/clip_input/clip_local/`. The loader needs `newsclip_head.py`, `neural.pt` and `freeze.json`. Retain `protocol_checks.py` too. Keep the complete Notebook 08 run separately for Kaggle. Do not send the Notebook 04 baseline weights by mistake.
 - Share this section and, if permitted, a small aligned validation feature sample for a backend test. The local example below reads the first six rows directly. The classifier needs NumPy and PyTorch; CLIP is not needed for this test.
 - Agree that **embedding demo** and **new image upload** are two different application modes. The first can run now. Release the second as verified only when the encoder checks pass.
 
@@ -613,7 +668,11 @@ NB10 demo (run `6d4f097ab510`): 6 recovered photos, each with its own caption an
 - 4 of 6 own captions were not flagged. The two false alarms had logits +0.07 and +0.47.
 - For every photo, the swapped caption scored higher than the own caption.
 
-`predict.py` reproduces those logits exactly. The encoder carries the approximate-verification caveat in §11.
+v2 on the same 12 queries (`results/nb11/fa2a28937943/results/demo_queries.csv`): 5 of 6 swapped captions flagged and 5 of 6 own captions not flagged. Two photos (0 and 3) rank the pair the wrong way by a small margin.
+
+**These six photos are training examples.** They show that the pipeline runs; they are not evidence of accuracy.
+
+`predict.py` reproduces the NB10 logits when given `--bundle results/nb08/8f88409a69f0/bundle`. The encoder carries the approximate-verification caveat in §11.
 
 ### Adding verified uploads later
 
@@ -632,12 +691,12 @@ The query CSV needs `example_id,image_path,caption`; use unique IDs and paths re
 
 | Priority | Owner | Action | Completion criterion |
 |---|---|---|---|
-| 1 — now | Modeling | Preserve the full 08 and official 09 runs; share the 08 bundle privately. | Teammate can locate the model, loader, decision specification and run ID. |
+| 1 — now | Modeling | Preserve the full 08, 09 and 11 runs; share the **11** bundle privately. | Teammate can locate the model, loader, decision specification and run ID. |
 | 2 — now | Web developer | Integrate the CPU embedding example and score display. | Same six decisions as section 12. No unverified upload claims. |
 | 3 — now | Both | Draft methods, results and limitations; prepare slides using the official table. | Validation and test results are clearly distinguished; negative ranking result included. |
-| 4 — in parallel | Data owner | Seek three eligible training originals from someone with access. | Original relative paths resolve and the CLIP package passes all checks. |
+| 4 — **done** | Modeling | Recovered six training originals by streaming the archive. | CLIP package passes the revised rule (§11). |
 | 5 — **done** | Modeling | Ran 09 external and 10 with queries (locally). | `results/nb09/e4cf0d29b357`, `results/nb10/6d4f097ab510`. |
-| 6 — now | Web developer | Use `scripts/predict.py` (`MismatchDetector`), with `bundle/` and `data/external/clip_input/clip_local/`. | Same logits as `results/nb10/6d4f097ab510/results/query_predictions.csv` on `data/external/queries/`. |
+| 6 — now | Web developer | Use `scripts/predict.py` (`MismatchDetector`), with `bundle/` and `data/external/clip_input/clip_local/`. | Same logits as `results/nb11/fa2a28937943/results/demo_queries.csv` on `data/external/queries/`. |
 
 If time runs out, finish priorities 1–3 first. A working classifier, reproducible benchmark, honest embedding demonstration and documented raw-input limitation form a coherent submission. Do not delay the report while waiting for the archive.
 
@@ -646,7 +705,7 @@ If time runs out, finish priorities 1–3 first. A working classifier, reproduci
 1. **Introduction:** show why a genuine photograph can mislead. State the two research questions and restrict the scope to image–caption consistency.
 2. **Related work:** explain CLIP, NewsCLIPpings, similarity-based verification and VERITE. Distinguish systems that retrieve external evidence from this two-input system.
 3. **Data:** include the split table, one paired example, metadata provenance, class balance, exclusions and duplicate audit. Credit the data preparation and evaluation handoff.
-4. **Methods:** diagram the encoders and relation head. Specify feature order, 65,729 trainable parameters, BCE, ranking ablation and frozen decision rules. Describe the actual implementation, not the initial proposal.
+4. **Methods:** diagram the encoders and both heads (v1 relation, 65,729 parameters; v2 adapter, 329,733). Specify feature order, BCE, ranking ablation and frozen decision rules. Describe the actual implementation, not the initial proposal.
 5. **Experimental design:** summarize seeds, checkpoint selection, controls, group bootstrap, standard slices and held-out folds. State that the test set did not guide model selection.
 6. **Results:** separate validation model comparison from official test results. Include precision–recall trade-offs, the confusion table, the strategy gap and uncertainty on validation comparisons.
 7. **Application:** show the backend input/output contract, a reproducible example and the verified scope of the demo.
@@ -667,7 +726,7 @@ If time runs out, finish priorities 1–3 first. A working classifier, reproduci
 
 ### Report-ready summary
 
-> We evaluated lightweight image–caption mismatch classifiers using frozen CLIP ViT-B/32 representations on NewsCLIPpings Merged/Balanced. A small network combining coordinate-wise products, absolute differences and cosine similarity achieved the highest mean validation macro-F1. On 7,264 official test pairs, the frozen classifier achieved 0.6810 macro-F1 and 72.03% paired ranking accuracy, compared with 0.6528 and 60.19% for a train-fitted cosine baseline. The classifier reduced false alarms but missed more mismatches. Adding a pairwise margin loss to a compact concatenation model did not yield a consistent validation improvement. Performance varied substantially across replacement strategies. These results support improved in-dataset mismatch detection; they do not establish factual verification or cross-dataset generalization.
+> We evaluated lightweight image–caption mismatch classifiers using frozen CLIP ViT-B/32 representations on NewsCLIPpings Merged/Balanced. A first model (v1) combining coordinate-wise products, absolute differences and cosine similarity reached 0.6810 macro-F1 on 7,264 official test pairs, compared with 0.6528 for a train-fitted cosine baseline. Validation experiments then indicated that head design, rather than data volume or parameter count alone, limited v1. A second model (v2) that learns a projection of each modality before comparing them reached 0.7201 macro-F1 and 78.94% paired ranking accuracy. It was selected on validation data only, but this was the second use of the test split. Neither a pairwise margin loss nor altered-caption negatives helped; a text-only control showed that the latter taught an editing artefact. On 683 available VERITE examples, v2 did not measurably improve on v1 or cosine. The results support improved in-dataset mismatch detection; they do not establish factual verification or cross-dataset generalization.
 
 ### Questions to expect in the defense
 
@@ -695,6 +754,7 @@ For exact Kaggle attachments, see the [Kaggle runbook](kaggle_modeling_runbook.m
 | 09 official | `9fc3be149e69` | Full 08 + development + official test package. |
 | 09 external | `e4cf0d29b357` | Full 08 + development + CLIP references (revised rule) + VERITE. Run locally with `scripts/run_notebook_local.py`. |
 | 10 | `6d4f097ab510` | Full 08 + development + CLIP references + 12 demo queries (6 recovered photos × own/swapped caption). |
+| 11 (v2) | `fa2a28937943` | Development + verified CLIP text encoder + `src/*_v2.py`; test and VERITE for the final evaluation. Runs locally. |
 
 The saved 08 environment records a Tesla T4, Python 3.13.16, PyTorch 2.11.0+cu130, NumPy 2.1.3, pandas 2.3.3 and scikit-learn 1.6.1. The CPU example does not require CUDA. For provenance retain each run's `configs/`, figures, results and completion marker. Keep private datasets, checkpoints and row-level outputs out of public Git history.
 
