@@ -37,8 +37,13 @@ def compare(val, masks, arms):
 
 def bootstrap(val, a, b, n=1000):
     """Paired caption-group interval for mean-over-seeds macro-F1 and ranking, arm b minus arm a."""
-    p, rng, out = val.pairs, np.random.default_rng(42), []
     za, zb = [np.stack([load(x, s)['z'] for s in SEEDS]) for x in (a, b)]
+    return bootstrap_scores(val.pairs, za, zb, f'{b} minus {a}', n)
+
+
+def bootstrap_scores(p, za, zb, comparison, n=1000):
+    """p: row positions [group, 2]; za, zb: scores [seed, row]. Difference is zb minus za."""
+    rng, out = np.random.default_rng(42), []
     def stats(z, q):
         neg, pos = z[:, q[:, 0]], z[:, q[:, 1]]; k = q.shape[0]
         tn, tp = (neg < 0).sum(1), (pos >= 0).sum(1)
@@ -48,7 +53,7 @@ def bootstrap(val, a, b, n=1000):
     for _ in range(n):
         q = p[rng.integers(0, len(p), len(p))]; out.append(stats(zb, q)-stats(za, q))
     lo, hi = np.percentile(out, [2.5, 97.5], axis=0)
-    return pd.DataFrame(dict(metric=['macro_f1', 'paired_ranking'], comparison=f'{b} minus {a}', difference=point, low=lo, high=hi))
+    return pd.DataFrame(dict(metric=['macro_f1', 'paired_ranking'], comparison=comparison, difference=point, low=lo, high=hi))
 
 
 def held_out(val, arms, seeds=SEEDS):

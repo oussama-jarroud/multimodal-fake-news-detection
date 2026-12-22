@@ -1,4 +1,4 @@
-"""Score one or more image + caption pairs with the frozen v2 `adapter` model.
+"""Score one or more image + caption pairs with a frozen model (v2 `adapter` by default).
 
 For the web application. Requires torch, numpy, transformers and Pillow; CPU is fine.
 
@@ -12,6 +12,8 @@ From Python:
 
 Use the CLIP folder that passed the reference check (data/external/clip_input/clip_local).
 The score is a mismatch logit, not a probability that the news is fake.
+Show `answer` in the app: 'mismatch', 'no_mismatch' or 'uncertain' (score too close to the threshold).
+`flagged` is the plain yes/no decision used in all reported results.
 """
 
 import argparse
@@ -26,10 +28,15 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / 'results/nb11/fa2a28937943/bundle'      # v2; v1 is results/nb08/8f88409a69f0/bundle
 CLIP = ROOT / 'data/external/clip_input/clip_local'
+UNCERTAIN = {'fa2a28937943': 1.0}      # half-width around the threshold, chosen on validation; newer bundles store their own
+
+MESSAGES = {'mismatch': 'Possible mismatch - check the original source',
+            'no_mismatch': 'No mismatch flagged - context still needs verification',
+            'uncertain': 'Uncertain - check the original source'}
 
 
 class MismatchDetector:
-    def __init__(self, bundle=BUNDLE, clip=CLIP, device='cpu'):
+    def __init__(self, bundle=BUNDLE, clip=None, device='cpu'):
         from transformers import CLIPModel, CLIPProcessor
         bundle = Path(bundle)
         # Load this bundle's own code, so v1 and v2 can be used side by side.
@@ -41,7 +48,9 @@ class MismatchDetector:
         self.name = self.spec['primary']
         self.model = models[self.name]
         self.threshold = float(self.spec['thresholds'][self.name])
+        self.uncertain = float(self.spec.get('uncertain_below', UNCERTAIN.get(self.spec['run_id'], 0.0)))
         self.device = device
+        clip = Path(clip) if clip else ROOT/self.spec['clip_folder'] if 'clip_folder' in self.spec else CLIP
         self.processor = CLIPProcessor.from_pretrained(str(clip), local_files_only=True, use_fast=False)
         self.clip = CLIPModel.from_pretrained(str(clip), local_files_only=True, use_safetensors=True).to(device).eval()
 
@@ -69,10 +78,13 @@ class MismatchDetector:
         cosine = (text * image).sum(1)
         return [dict(model=self.name, run_id=self.spec['run_id'], input_mode='raw_image_caption',
                      mismatch_logit=float(z), threshold=self.threshold, flagged=bool(z >= self.threshold),
-                     clip_cosine=float(c),
-                     message='Possible mismatch - check the original source' if z >= self.threshold
-                     else 'No mismatch flagged - context still needs verification')
+                     clip_cosine=float(c), answer=self.answer(z), message=MESSAGES[self.answer(z)])
                 for z, c in zip(logits, cosine)]
+
+    def answer(self, z):
+        if abs(z - self.threshold) < self.uncertain:
+            return 'uncertain'
+        return 'mismatch' if z >= self.threshold else 'no_mismatch'
 
     def predict(self, image, caption):
         return self.predict_many([image], [caption])[0]
@@ -82,7 +94,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('image', type=Path)
     parser.add_argument('caption')
-    parser.add_argument('--clip', type=Path, default=CLIP)
+    parser.add_argument('--clip', type=Path, help='CLIP folder; default: the one that matches the bundle')
     parser.add_argument('--bundle', type=Path, default=BUNDLE)
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()

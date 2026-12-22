@@ -1,7 +1,8 @@
-"""Fit v2 candidates on training features; choose epochs on validation macro-F1. Never reads test data.
+"""Fit v2 and v3 candidates on training features; choose epochs on validation macro-F1. Never reads test data.
 
-    python src/train_v2.py OUT_DIR JOB [JOB ...]     JOB = arm:seed[:ablate[:heldout]]
+    python src/train_v2.py OUT_DIR JOB [JOB ...]     JOB = arm:seed[:ablate[:heldout[:features]]]
     e.g. A2:42   A3:42:text (text-only control)   A0:42:none:3 (strategy 3 withheld)
+         A2:42:none:pub-bbc (publisher withheld)   A2:42:none:none:l14 (CLIP ViT-L/14 vectors)
 """
 from pathlib import Path
 import json
@@ -16,6 +17,7 @@ from torch.nn import functional as F
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'src'), str(ROOT/'src/v2_bundle')]
 import newsclip_head as head
+import large_clip_data as lc
 import research_data as rd
 from sklearn.metrics import f1_score
 
@@ -34,28 +36,34 @@ def altered(split, data):
     return np.load(folder/f'{split}_text.npy'), rows
 
 
+def parse(job):
+    parts = job.split(':')
+    return parts + ['none', 'none', 'stored'][len(parts)-2:]
+
+
 def fit(train, val, job, out):
-    arm, seed, ablate, held = (job.split(':') + ['none', 'none'])[:4]
+    arm, seed, ablate, held, features = parse(job)
     seed, cfg, start = int(seed), ARMS[arm], time.time()
     torch.manual_seed(seed)
-    net = head.ARCH[cfg['architecture']]()
+    dim = train.text.shape[1]
+    if features != 'stored' and (cfg['architecture'] != 'adapter' or cfg['altered']): raise ValueError('Only A1 and A2 support other features')
+    net = head.ARCH[cfg['architecture']]() if features == 'stored' else lc.v3_head().AdapterHead(dim)
     opt = torch.optim.AdamW(net.parameters(), lr=cfg['lr'], weight_decay=cfg['weight_decay'])
     T, V, y = np.asarray(train.text), np.asarray(train.image), train.labels
-    strategy = train.manifest.source_dataset.to_numpy()
-    const = torch.full((1, 512), 512**-0.5)                # stands in for a hidden modality
+    allowed, _ = lc.withheld(train.manifest, held)
+    const = torch.full((1, dim), dim**-0.5)                # stands in for a hidden modality
     see = lambda t, v: (const.expand_as(t) if ablate == 'image' else t, const.expand_as(v) if ablate == 'text' else v)
     if cfg['altered']:
         alt, alt_row = altered('train', train)
     vt, vv = see(torch.tensor(val.text), torch.tensor(val.image))
     vt, vv = vt.contiguous(), vv.contiguous()
-    vs = val.manifest.source_dataset.to_numpy()
-    choose = np.ones(len(vs), bool) if held == 'none' else vs != int(held)
+    choose, _ = lc.withheld(val.manifest, held)              # epochs are chosen without the withheld part
     best, history = None, []
     for epoch in range(cfg['epochs']):
         net.train(); total = n = 0
         for idx in rd.paired_batches(train, 64, seed, epoch):
             if held != 'none':
-                idx = idx[strategy[idx[:, 0]] != int(held)]
+                idx = idx[allowed[idx[:, 0]]]
                 if len(idx) < 2: continue
             flat = idx.ravel()
             t, v, target = torch.from_numpy(T[flat]), torch.from_numpy(V[flat]), torch.from_numpy(y[flat]).float()
@@ -80,14 +88,17 @@ def fit(train, val, job, out):
         history.append(dict(epoch=epoch+1, train_loss=total/n, val_macro_f1=f1, val_bce=bce))
         if best is None or (f1, -bce) > best[0]:              # same rule as v1: F1, then BCE, then earliest
             best = ((f1, -bce), epoch+1, z, {k: x.detach().clone() for k, x in net.state_dict().items()})
-    name = '_'.join([arm, str(seed), ablate, held])
-    torch.save(dict(model='adapter' if arm != 'A0' else 'relation', arm=arm, architecture=cfg['architecture'], seed=seed,
+    name = lc.fit_name(job)
+    torch.save(dict(model='adapter' if arm != 'A0' else 'relation', arm=arm, architecture=cfg['architecture'], seed=seed, dim=dim, features=features,
                     epoch=best[1], weights=best[3]), out/f'{name}.pt')
     net.load_state_dict(best[3]); net.eval()
-    at, arows = altered('val', val); r = np.flatnonzero(arows >= 0)
-    with torch.inference_mode():
-        a = net(*[x.contiguous() for x in see(torch.from_numpy(at[arows[r]]), torch.tensor(val.image[r]))]).numpy()
-    np.savez(out/f'{name}.npz', z=best[2], altered_z=a, altered_rows=r)
+    extra = {}
+    if features == 'stored':                                  # altered captions were only encoded with ViT-B/32
+        at, arows = altered('val', val); r = np.flatnonzero(arows >= 0)
+        with torch.inference_mode():
+            a = net(*[x.contiguous() for x in see(torch.from_numpy(at[arows[r]]), torch.tensor(val.image[r]))]).numpy()
+        extra = dict(altered_z=a, altered_rows=r)
+    np.savez(out/f'{name}.npz', z=best[2], pair_id=val.manifest.pair_id.to_numpy(dtype=str), **extra)
     (out/f'{name}.json').write_text(json.dumps(dict(job=job, config=cfg, epoch=best[1], history=history), indent=1))
     print(f'{name:22s} epoch {best[1]:2d} selection macro-F1 {best[0][0]:.4f}  {time.time()-start:.0f}s', flush=True)
 
@@ -95,7 +106,9 @@ def fit(train, val, job, out):
 if __name__ == '__main__':
     torch.set_num_threads(2)
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-    root = ROOT/'data/newsclippings_prepared'
-    train, val = rd.load_split(root, 'train'), rd.load_split(root, 'val')
+    loaded = {}
     for job in sys.argv[2:]:
-        fit(train, val, job, out)
+        features = parse(job)[4]
+        if features not in loaded:
+            loaded = {features: [lc.load(s, features) for s in ('train', 'val')]}
+        fit(*loaded[features], job, out)
