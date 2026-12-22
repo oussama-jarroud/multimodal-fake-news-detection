@@ -1,0 +1,15 @@
+{
+  "dataset_fingerprints.json": "b8f2395719d0b6a4a7b19a6c2d22ae7738c0333fd8ef0a51f7e2730f94b842f7",
+  "evaluation_protocol.json": "76ed002cd0a60f35143b2fc0dfb8f5b8af8b5289fb8c2de6090af635358e0342",
+  "features/train_image.npy": "2b14fa209528777e3dfc12a888777098ac4f3c5c10cad6199688f1dc495448dc",
+  "features/train_manifest.csv": "b1f45d54359732291409cce71dc491f184fc7be4d53440ba7e4ed19a969c1dbf",
+  "features/train_text.npy": "61b0003419e3d3c75194e7e9d38bef24570bf051e7e487087ea4c5877ddc5074",
+  "features/val_image.npy": "2a5e9119fbcd55f2ed6d8ea10e390e080861cbad5ea0fe1bbe33a72f4273d49c",
+  "features/val_manifest.csv": "54fe153962846d4c36e43da9a85723ee08427d02710893c42d0d8e4a065b6e7c",
+  "features/val_text.npy": "eab8850c192ac30ffb121a645ab90be1b6727ecafba0bbd30f04d7383b90f6e2",
+  "research_data.py": "8e32457bd4c7317a65cf0a9552a2a44c4a2cd34dd5dc258375e7e43262ce57f2",
+  "train_annotations.csv": "82690f759a2363cc4aac1cdb298aa2c5d6767fcdbd6ee591889f315f28d09eff",
+  "val_annotations.csv": "cdf82c775e3dc778e0299167592f9de69bc93cfd3ef1f7446a5fa76763915504",
+  "val_slice_membership.csv": "540d592841ab4557f339115a4c1fb85c2bb0b062bcc4518d7d37513cc228019c",
+  "validation_baseline_check.csv": "3c033bd26c33bd9f1b1517045224f5c6b2f38b290e816759db99c13744429e93"
+}

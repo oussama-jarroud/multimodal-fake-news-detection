@@ -1,0 +1,13 @@
+example_id,model,run_id,input_mode,mismatch_logit,threshold,flagged,clip_cosine
+photo0_own_caption,adapter,fa2a28937943,raw_image_caption,0.2137797325849533,0.0,True,0.25822633504867554
+photo0_swapped_caption,adapter,fa2a28937943,raw_image_caption,0.10825126618146896,0.0,True,0.20585322380065918
+photo1_own_caption,adapter,fa2a28937943,raw_image_caption,-3.962754726409912,0.0,False,0.3120548725128174
+photo1_swapped_caption,adapter,fa2a28937943,raw_image_caption,7.262519359588623,0.0,True,0.11662611365318298
+photo2_own_caption,adapter,fa2a28937943,raw_image_caption,-0.11943498998880386,0.0,False,0.2921980023384094
+photo2_swapped_caption,adapter,fa2a28937943,raw_image_caption,7.866662979125977,0.0,True,0.13651151955127716
+photo3_own_caption,adapter,fa2a28937943,raw_image_caption,-1.0027387142181396,0.0,False,0.34381812810897827
+photo3_swapped_caption,adapter,fa2a28937943,raw_image_caption,-1.055369257926941,0.0,False,0.23777207732200623
+photo4_own_caption,adapter,fa2a28937943,raw_image_caption,-0.4044935405254364,0.0,False,0.30203884840011597
+photo4_swapped_caption,adapter,fa2a28937943,raw_image_caption,1.1010979413986206,0.0,True,0.19013558328151703
+photo5_own_caption,adapter,fa2a28937943,raw_image_caption,-3.466799020767212,0.0,False,0.33629900217056274
+photo5_swapped_caption,adapter,fa2a28937943,raw_image_caption,4.203519821166992,0.0,True,0.218910813331604

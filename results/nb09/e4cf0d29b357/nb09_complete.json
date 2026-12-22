@@ -1,0 +1,40 @@
+{
+  "artifacts": {
+    "configs/encoder_check.json": "fa96fdc257979bd521b2c66bfb53998aa40cc7791fe1f767aed34b8e44cb9694",
+    "configs/environment.json": "b0989052eddaeb68fa6ef66e8f7059f7d9d3aeeaefd72578dcd82546cdc6627b",
+    "configs/external_labels.json": "a2632f0c953e65ee4546161bb5057a47f57dfe65bb6c8525d49c9fc66c56e262",
+    "configs/frozen_spec.json": "99d1fcfc135e4b2843967831610aacfdff4097387d250b036792ba0464197799",
+    "results/verite_by_label.csv": "0f9949f97a69239b24b17512e16d8ad3d84c58d5cec8290b4b5341229d7ace59",
+    "results/verite_metrics.csv": "a58078732767e5391ce5d4424a0bd2b6f9add3a720453dda3a3c8b22dae071a1"
+  },
+  "complete": true,
+  "external_scored": true,
+  "inputs": {
+    "clip_references.csv": "705b7ec171fe6827035e50af063e476ece2bc8510abb23c475fadaa7ad7bced2",
+    "encoder_files": {
+      "config.json": "d9d85e6c96e8ad5935418a83b8deee65dd96b80521118d61703c7075f4d8675a",
+      "merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "model.safetensors": "d5853196afb60ca6373692d9af911aacd8fa821af6d4af54720d4eb9c8f5da0a",
+      "preprocessor_config.json": "8fb547403656e9019b0982d2310b045bef39b9d2a811a0c98756e52d48e25db6",
+      "special_tokens_map.json": "2cdb3b8331a60c92fc1e55a13e9fd61fd2293c5a51275fdcccd62b780052530e",
+      "tokenizer_config.json": "c3d2a67c48a59ffa8fd92de060608524b12cae93acb4fe83e5eb03147a001f5a",
+      "vocab.json": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+    },
+    "features/train_image.npy": "2b14fa209528777e3dfc12a888777098ac4f3c5c10cad6199688f1dc495448dc",
+    "features/train_manifest.csv": "b1f45d54359732291409cce71dc491f184fc7be4d53440ba7e4ed19a969c1dbf",
+    "features/train_text.npy": "61b0003419e3d3c75194e7e9d38bef24570bf051e7e487087ea4c5877ddc5074",
+    "freeze.json": "99d1fcfc135e4b2843967831610aacfdff4097387d250b036792ba0464197799",
+    "neural.pt": "7f81d843eb76b21e8004012c7773710ad771b9411da138f0c5fe479eb2de16a0",
+    "verite_examples.csv": "607dcc30d24ec533da4d6e43c7937a7b249dc20e43a503f41349b5653ff5d8c9",
+    "verite_labels.json": "d0c986b76673273d4fe0159b85b3ac15655c251126787b914bd99183b700d117"
+  },
+  "mode": "external",
+  "parents": {
+    "8": "8f88409a69f0"
+  },
+  "primary": "relation",
+  "run_id": "e4cf0d29b357",
+  "stage": 9,
+  "test_scored": false,
+  "version": "nc-compact-v1"
+}

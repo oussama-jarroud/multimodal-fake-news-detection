@@ -1,0 +1,81 @@
+{
+  "artifacts": {
+    "checkpoints/compact_123_bce.pt": "322617e9ab75451162dbf02f7ffe33475476182ea3867efe83a59de451f3339d",
+    "checkpoints/compact_123_f1.pt": "8ca5a960a7d8de5ced2993ddf38562aaab17bef1b803d1b0f098857fc6f6ceaf",
+    "checkpoints/compact_2024_bce.pt": "825ae9bdfffc27b41da91e969bc75f5aee7998f4c967f593314812559d5c8201",
+    "checkpoints/compact_2024_f1.pt": "e3d7cddae7ad3956bcf797308209d7e2dc27334d29806f16a7ddfe8329e8502f",
+    "checkpoints/compact_42_bce.pt": "d5910c61defad7136a37478a3e295e666e683def36d039cc2ed464c26556cab0",
+    "checkpoints/compact_42_f1.pt": "89a343f372b9d89ea4fb70df88ec607bb6758ec0aa98033607c3c935abae28dc",
+    "checkpoints/compact_rank_123_bce.pt": "931479a13246e32cc5e3e29d126dfc75b01b07b6344d289f377e59576672578f",
+    "checkpoints/compact_rank_123_f1.pt": "f2a9a9ecd3bfbf8a033acb760d85eabc9f48df083afff8be276fa04d834c7c80",
+    "checkpoints/compact_rank_2024_bce.pt": "03bd692102bf897b0a15edfd79c0d55a31aaca7774909f5db34e81ce193d03f5",
+    "checkpoints/compact_rank_2024_f1.pt": "1023844fe3d124a74d2000b989450ea9303a4e1b2632f207ffe4f60ddd9c4815",
+    "checkpoints/compact_rank_42_bce.pt": "dd7717722b2b6a4cfc7ac1e30996bd215b45bc8c58f5cd3c57168eaddd530c02",
+    "checkpoints/compact_rank_42_f1.pt": "ac57abd93c198fac3b988aaa831b2b4216d22f20a8f8d3622dedfb6de1c3df7e",
+    "configs/environment.json": "a1b3842f1ad4d9f1b3606f85a6090a53a232d8d7da118e8bfabd998933b54a0f",
+    "configs/input_sha256.json": "9fd7539abbc527de88db3289f959d2fe766fb6ba645cc1c023a34392e5ad93fb",
+    "configs/training.json": "9cf94bdfee5344dcabda3dff19ad59d773f869caf395a1e5a898518430760d8a",
+    "figures/curves.png": "978e59b367f5bbcea4dc9ef9774df142f4f8b3895b1da7ccfb83eb0758be5933",
+    "figures/ranking_deltas.png": "0f3299c961c819002e2633ff0a7b37242e2b6818d9e4acbac9189166992da60b",
+    "results/ranking_delta_pp.csv": "cf79abefb111d116c48c3708805bcbdf026aa511ee80dcf191029c524a524170",
+    "results/training_history.csv": "e615cf01e9bca5d04d551f0dafe588c58358acba2c3c0bf6faff7fc4151693f8",
+    "results/validation_metrics.csv": "9e5ac18244689907e4fbee5f767590f19900aecd53e28158ae16b1acce8e326a"
+  },
+  "complete": true,
+  "config": {
+    "bootstrap": 2000,
+    "candidates": [
+      "cosine",
+      "compact",
+      "relation",
+      "compact_rank",
+      "concat04"
+    ],
+    "epochs": 15,
+    "export_seed": 42,
+    "groups_per_batch": 64,
+    "groups_per_strategy": null,
+    "lr": 0.001,
+    "margin": 1.0,
+    "mode": "full",
+    "optimizer": "AdamW",
+    "preprocessing": "unit float32 CLIP features as stored",
+    "primary": "max validation macro-F1, then lower BCE, then earliest",
+    "rank_weight": 0.1,
+    "secondary": "min validation BCE, then earliest",
+    "seeds": [
+      42,
+      123,
+      2024
+    ],
+    "selection": "mean validation macro-F1 at prespecified thresholds; ties in candidate order",
+    "threshold": 0.0,
+    "weight_decay": 0.0001
+  },
+  "inputs": {
+    "dataset_fingerprints.json": "b8f2395719d0b6a4a7b19a6c2d22ae7738c0333fd8ef0a51f7e2730f94b842f7",
+    "evaluation_protocol.json": "76ed002cd0a60f35143b2fc0dfb8f5b8af8b5289fb8c2de6090af635358e0342",
+    "features/train_image.npy": "2b14fa209528777e3dfc12a888777098ac4f3c5c10cad6199688f1dc495448dc",
+    "features/train_manifest.csv": "b1f45d54359732291409cce71dc491f184fc7be4d53440ba7e4ed19a969c1dbf",
+    "features/train_text.npy": "61b0003419e3d3c75194e7e9d38bef24570bf051e7e487087ea4c5877ddc5074",
+    "features/val_image.npy": "2a5e9119fbcd55f2ed6d8ea10e390e080861cbad5ea0fe1bbe33a72f4273d49c",
+    "features/val_manifest.csv": "54fe153962846d4c36e43da9a85723ee08427d02710893c42d0d8e4a065b6e7c",
+    "features/val_text.npy": "eab8850c192ac30ffb121a645ab90be1b6727ecafba0bbd30f04d7383b90f6e2",
+    "research_data.py": "8e32457bd4c7317a65cf0a9552a2a44c4a2cd34dd5dc258375e7e43262ce57f2",
+    "train_annotations.csv": "82690f759a2363cc4aac1cdb298aa2c5d6767fcdbd6ee591889f315f28d09eff",
+    "val_annotations.csv": "cdf82c775e3dc778e0299167592f9de69bc93cfd3ef1f7446a5fa76763915504",
+    "val_slice_membership.csv": "540d592841ab4557f339115a4c1fb85c2bb0b062bcc4518d7d37513cc228019c",
+    "validation_baseline_check.csv": "3c033bd26c33bd9f1b1517045224f5c6b2f38b290e816759db99c13744429e93"
+  },
+  "mode": "full",
+  "models": [
+    "compact",
+    "compact_rank"
+  ],
+  "parents": {
+    "5": "52a0b0981ddb"
+  },
+  "run_id": "080cbc0bff57",
+  "stage": 6,
+  "version": "nc-compact-v1"
+}
