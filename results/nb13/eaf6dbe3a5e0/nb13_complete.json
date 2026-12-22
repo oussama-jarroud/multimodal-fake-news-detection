@@ -1,0 +1,15 @@
+{
+  "stage": 13,
+  "run_id": "eaf6dbe3a5e0",
+  "complete": true,
+  "go": true,
+  "checks": {
+    "gain interval above zero": true,
+    "withheld strategies no worse": true,
+    "withheld publishers no worse": true,
+    "photo-only near chance": true
+  },
+  "test_scored": true,
+  "external_scored": true,
+  "note": "Third use of test and VERITE (first: Relation, second: Adapter-Base)"
+}

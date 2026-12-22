@@ -1,4 +1,4 @@
-"""Freeze v2 after the validation go/no-go, then score test and VERITE once each."""
+"""Freeze Adapter-Base after the validation go/no-go, then score test and VERITE once each."""
 from pathlib import Path
 import hashlib
 import importlib.util
@@ -14,8 +14,8 @@ from sklearn.metrics import accuracy_score, average_precision_score, balanced_ac
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'src'), str(ROOT/'scripts')]
 import research_data as rd
-V1 = ROOT/'results/nb08/8f88409a69f0/bundle'
-CUT_COSINE = json.loads((V1/'freeze.json').read_text())['thresholds']['cosine']
+RELATION = ROOT/'results/nb08/8f88409a69f0/bundle'
+CUT_COSINE = json.loads((RELATION/'freeze.json').read_text())['thresholds']['cosine']
 
 
 def module(path, name):
@@ -25,25 +25,25 @@ def module(path, name):
 
 
 def freeze(out, arm, evidence, seed=42):
-    """Bundle with the same four files and interface as v1. Seed 42 is the predesignated export seed."""
+    """Bundle with the same four files and interface as the Relation model. Seed 42 is the predesignated export seed."""
     b = Path(out)/'bundle'; b.mkdir(parents=True)
-    shutil.copyfile(ROOT/f'data/v2_fits/{arm}_{seed}_none_none.pt', b/'neural.pt')
-    shutil.copyfile(ROOT/'src/v2_bundle/newsclip_head.py', b/'newsclip_head.py')
-    shutil.copyfile(V1/'protocol_checks.py', b/'protocol_checks.py')
-    old = json.loads((V1/'freeze.json').read_text())
+    shutil.copyfile(ROOT/f'data/adapter_fits/{arm}_{seed}_none_none.pt', b/'neural.pt')
+    shutil.copyfile(ROOT/'src/heads/adapter_base.py', b/'newsclip_head.py')
+    shutil.copyfile(RELATION/'protocol_checks.py', b/'protocol_checks.py')
+    old = json.loads((RELATION/'freeze.json').read_text())
     spec = {k: old[k] for k in ('decision', 'dimensions', 'inputs', 'label_mapping', 'preprocessing', 'score_direction')}
-    spec.update(run_id=Path(out).name, status='frozen', version='v2', primary='adapter', neural='adapter', arm=arm, export_seed=seed,
+    spec.update(run_id=Path(out).name, status='frozen', version='Adapter-Base', primary='adapter', neural='adapter', arm=arm, export_seed=seed,
                 thresholds={'adapter': 0.0, 'cosine': CUT_COSINE}, previous_run='8f88409a69f0', validation_evidence=evidence,
                 neural_sha256=hashlib.sha256((b/'neural.pt').read_bytes()).hexdigest(),
-                note='Test and VERITE were used once before by v1; v2 results are a second use of both.')
+                note='Test and VERITE were used once before by the Relation model; Adapter-Base results are a second use of both.')
     (b/'freeze.json').write_text(json.dumps(spec, indent=2))
     return b
 
 
 def scorers(bundle):
     out = {'cosine': (lambda t, v: -np.clip((t*v).sum(1), -1, 1), CUT_COSINE)}
-    for name, folder in (('v1 relation', V1), ('v2 adapter', Path(bundle))):
-        head = module(folder/'newsclip_head.py', 'head_'+name[:2]); spec, models = head.load_bundle(folder)
+    for name, folder in (('Relation', RELATION), ('Adapter-Base', Path(bundle))):
+        head = module(folder/'newsclip_head.py', 'head_'+name); spec, models = head.load_bundle(folder)
         out[name] = ((lambda h, m: lambda t, v: h.score(m, np.asarray(t), np.asarray(v)))(head, models[spec['primary']]), 0.0)
     return out
 
@@ -65,15 +65,15 @@ def summary(y, z, cut):
 
 
 def compare(y, z, cuts, clusters):
-    """v2 minus each reference, with paired cluster intervals."""
+    """Adapter-Base minus each reference, with paired cluster intervals."""
     rows = []
-    for ref in ('v1 relation', 'cosine'):
+    for ref in ('Relation', 'cosine'):
         def diff(i):
-            f = [f1_score(y[i], z[m][i] >= cuts[m], average='macro') for m in ('v2 adapter', ref)]
-            a = [roc_auc_score(y[i], z[m][i]) for m in ('v2 adapter', ref)]
+            f = [f1_score(y[i], z[m][i] >= cuts[m], average='macro') for m in ('Adapter-Base', ref)]
+            a = [roc_auc_score(y[i], z[m][i]) for m in ('Adapter-Base', ref)]
             return np.array([f[0]-f[1], a[0]-a[1]])
         point, (lo, hi) = diff(np.arange(len(y))), interval(clusters, diff, 500)
-        rows += [dict(comparison='v2 minus '+ref, metric=k, difference=point[j], low=lo[j], high=hi[j]) for j, k in enumerate(('macro_f1', 'roc_auc'))]
+        rows += [dict(comparison='Adapter-Base minus '+ref, metric=k, difference=point[j], low=lo[j], high=hi[j]) for j, k in enumerate(('macro_f1', 'roc_auc'))]
     return pd.DataFrame(rows)
 
 
@@ -90,7 +90,7 @@ def verite(bundle):
     folder = ROOT/'data/external/verite_input'; q = pd.read_csv(folder/'verite_examples.csv'); cache = ROOT/'data/external/verite_embeddings.npz'
     if not cache.exists():
         from predict import MismatchDetector
-        d = MismatchDetector(bundle=V1); parts = [d.embed([folder/p for p in q.image_path[i:i+16]], q.caption[i:i+16]) for i in range(0, len(q), 16)]
+        d = MismatchDetector(bundle=RELATION); parts = [d.embed([folder/p for p in q.image_path[i:i+16]], q.caption[i:i+16]) for i in range(0, len(q), 16)]
         np.savez(cache, text=np.concatenate([p[0] for p in parts]), image=np.concatenate([p[1] for p in parts]))
     e = np.load(cache); s = scorers(bundle); z = {k: f(e['text'], e['image']) for k, (f, _) in s.items()}; cuts = {k: c for k, (_, c) in s.items()}
     label = q.label.to_numpy(); article = q.image_path.map(lambda p: re.search(r'(\d+)\.\w+$', p)[1]).to_numpy()

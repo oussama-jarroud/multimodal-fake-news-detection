@@ -1,4 +1,4 @@
-"""Score one or more image + caption pairs with a frozen model (v2 `adapter` by default).
+"""Score one or more image + caption pairs with a frozen model (Adapter-Large by default).
 
 For the web application. Requires torch, numpy, transformers and Pillow; CPU is fine.
 
@@ -10,7 +10,8 @@ From Python:
     detector = MismatchDetector()           # load once at startup
     detector.predict('photo.jpg', 'caption')
 
-Use the CLIP folder that passed the reference check (data/external/clip_input/clip_local).
+Models: Adapter-Large (best, CLIP ViT-L/14) and Adapter-Base (lighter, CLIP ViT-B/32).
+In the hand-off package this file sits next to `model/` and `clip/` and uses them automatically.
 The score is a mismatch logit, not a probability that the news is fake.
 Show `answer` in the app: 'mismatch', 'no_mismatch' or 'uncertain' (score too close to the threshold).
 `flagged` is the plain yes/no decision used in all reported results.
@@ -26,8 +27,13 @@ import torch
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / 'results/nb11/fa2a28937943/bundle'      # v2; v1 is results/nb08/8f88409a69f0/bundle
-CLIP = ROOT / 'data/external/clip_input/clip_local'
+PACKAGE = Path(__file__).resolve().parent                # hand-off layout: predict.py, model/, clip/
+BUNDLES = {'large': ROOT/'results/nb13/eaf6dbe3a5e0/bundle',      # Adapter-Large
+           'base': ROOT/'results/nb11/fa2a28937943/bundle',       # Adapter-Base
+           'relation': ROOT/'results/nb08/8f88409a69f0/bundle'}   # first model, for comparison
+PACKAGED = (PACKAGE/'model/freeze.json').is_file()
+BUNDLE = PACKAGE/'model' if PACKAGED else BUNDLES['large']
+CLIP = ROOT / 'data/external/clip_input/clip_local'      # ViT-B/32; Adapter-Large names its own folder
 UNCERTAIN = {'fa2a28937943': 1.0}      # half-width around the threshold, chosen on validation; newer bundles store their own
 
 MESSAGES = {'mismatch': 'Possible mismatch - check the original source',
@@ -39,7 +45,7 @@ class MismatchDetector:
     def __init__(self, bundle=BUNDLE, clip=None, device='cpu'):
         from transformers import CLIPModel, CLIPProcessor
         bundle = Path(bundle)
-        # Load this bundle's own code, so v1 and v2 can be used side by side.
+        # Load this bundle's own code, so several models can be used side by side.
         module = importlib.util.spec_from_file_location(f'newsclip_head_{bundle.resolve().parent.name}', bundle/'newsclip_head.py')
         head = importlib.util.module_from_spec(module)
         module.loader.exec_module(head)
@@ -50,7 +56,9 @@ class MismatchDetector:
         self.threshold = float(self.spec['thresholds'][self.name])
         self.uncertain = float(self.spec.get('uncertain_below', UNCERTAIN.get(self.spec['run_id'], 0.0)))
         self.device = device
-        clip = Path(clip) if clip else ROOT/self.spec['clip_folder'] if 'clip_folder' in self.spec else CLIP
+        if clip is None:
+            packaged = PACKAGED and bundle.resolve() == (PACKAGE/'model').resolve()
+            clip = PACKAGE/'clip' if packaged else ROOT/self.spec['clip_folder'] if 'clip_folder' in self.spec else CLIP
         self.processor = CLIPProcessor.from_pretrained(str(clip), local_files_only=True, use_fast=False)
         self.clip = CLIPModel.from_pretrained(str(clip), local_files_only=True, use_safetensors=True).to(device).eval()
 
@@ -95,7 +103,7 @@ def main():
     parser.add_argument('image', type=Path)
     parser.add_argument('caption')
     parser.add_argument('--clip', type=Path, help='CLIP folder; default: the one that matches the bundle')
-    parser.add_argument('--bundle', type=Path, default=BUNDLE)
+    parser.add_argument('--bundle', type=Path, default=BUNDLE, help='Model folder; default: Adapter-Large')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
     result = MismatchDetector(args.bundle, args.clip).predict(args.image, args.caption)

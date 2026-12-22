@@ -1,4 +1,4 @@
-"""Validation analysis for the v2 candidates (no test or VERITE data)."""
+"""Validation analysis for the Adapter-Base candidates (no test or VERITE data)."""
 from pathlib import Path
 import json
 import sys
@@ -10,7 +10,7 @@ from sklearn.metrics import f1_score, roc_auc_score
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'src')]
 import research_data as rd
-FITS = ROOT/'data/v2_fits'
+FITS = ROOT/'data/adapter_fits'
 SEEDS = (42, 123, 2024)
 
 

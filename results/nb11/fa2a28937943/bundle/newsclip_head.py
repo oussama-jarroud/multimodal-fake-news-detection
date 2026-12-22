@@ -1,6 +1,6 @@
-"""Portable v2 classifier for aligned, unit-length CLIP features. Only numpy and torch required.
+"""Portable Adapter-Base classifier for aligned, unit-length CLIP features. Only numpy and torch required.
 
-Same interface as the v1 bundle: load_bundle(folder) and score(model, text, image).
+Same interface as the Relation bundle: load_bundle(folder) and score(model, text, image).
 """
 from pathlib import Path
 import json
@@ -11,7 +11,7 @@ from torch.nn import functional as F
 
 
 class RelationHead(nn.Module):
-    """v1 architecture: [t*v, |t-v|, cosine] -> 64 -> 1."""
+    """Relation model (Notebook 05): [t*v, |t-v|, cosine] -> 64 -> 1."""
     def __init__(self):
         super().__init__()
         self.layers = nn.Sequential(nn.Linear(1025, 64), nn.ReLU(), nn.Dropout(0.3), nn.Linear(64, 1))

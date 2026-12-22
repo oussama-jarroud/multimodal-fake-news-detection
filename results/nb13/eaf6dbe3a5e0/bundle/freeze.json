@@ -1,0 +1,62 @@
+{
+  "run_id": "eaf6dbe3a5e0",
+  "status": "frozen",
+  "version": "Adapter-Large",
+  "primary": "adapter",
+  "neural": "adapter",
+  "arm": "A2",
+  "export_seed": 42,
+  "dimensions": 768,
+  "decision": "score >= threshold",
+  "score_direction": "higher means falsified",
+  "label_mapping": {
+    "0": "pristine",
+    "1": "falsified"
+  },
+  "preprocessing": "EXIF transpose, RGB, CLIP processor, L2-normalized float32 projected embeddings",
+  "clip_source": "openai/clip-vit-large-patch14",
+  "clip_folder": "data/external/clip_large",
+  "thresholds": {
+    "adapter": 0.0,
+    "cosine": -0.23656368255615234
+  },
+  "uncertain_below": 0.1,
+  "uncertain_validation": {
+    "uncertain_below": 0.1,
+    "answered": 0.9729498861047836,
+    "accuracy_when_answered": 0.8460637986537899
+  },
+  "previous_run": "fa2a28937943",
+  "validation_evidence": {
+    "feature_means": {
+      "b32": 0.71278,
+      "l14": 0.83767,
+      "stored": 0.71108
+    },
+    "large_minus_base": [
+      {
+        "metric": "macro_f1",
+        "comparison": "l14 minus stored",
+        "difference": 0.12659,
+        "low": 0.11789,
+        "high": 0.13612
+      },
+      {
+        "metric": "paired_ranking",
+        "comparison": "l14 minus stored",
+        "difference": 0.14512,
+        "low": 0.13335,
+        "high": 0.15661
+      }
+    ],
+    "checks": {
+      "gain interval above zero": true,
+      "withheld strategies no worse": true,
+      "withheld publishers no worse": true,
+      "photo-only near chance": true
+    },
+    "photo_only_macro_f1": 0.53011
+  },
+  "neural_sha256": "a852ee405cb468d166ccd75df09fb30b13c0dc0c09eae416e8168ee500109555",
+  "note": "Test and VERITE were already used by the Relation and Adapter-Base models; Adapter-Large results are a third use of both."
+}

@@ -15,14 +15,14 @@ PREPARED, LARGE = ROOT/'data/newsclippings_prepared', ROOT/'data/external/large_
 PUBLISHERS = ('bbc', 'guardian', 'usa_today', 'washington_post')
 
 
-def v3_head():
-    spec = importlib.util.spec_from_file_location('newsclip_head_v3', ROOT/'src/v3_bundle/newsclip_head.py')
+def large_head():
+    spec = importlib.util.spec_from_file_location('adapter_large', ROOT/'src/heads/adapter_large.py')
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     return m
 
 
 def fit_name(job):
-    """File name of a finished fit; v2 names are unchanged."""
+    """File name of a finished fit; names without a suffix use the stored vectors."""
     parts = job.split(':'); parts += ['none', 'none', 'stored'][len(parts)-2:]
     return '_'.join(parts[:4] + ([] if parts[4] == 'stored' else [parts[4]]))
 

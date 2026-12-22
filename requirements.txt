@@ -1,4 +1,4 @@
-# Python 3.11 or 3.12 recommended; CPU-only data engineering.
+# Python 3.11 or 3.12 recommended; CPU is enough.
 numpy>=2.1,<3
 pandas>=2.2,<3
 requests>=2.32,<3
@@ -8,3 +8,7 @@ scikit-learn>=1.5,<2
 ipykernel>=6.29,<8
 jupyterlab>=4,<5
 ijson>=3.3,<4
+# Training and prediction
+torch>=2.6
+transformers>=4.50,<5
+safetensors>=0.4

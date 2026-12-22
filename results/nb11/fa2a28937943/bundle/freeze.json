@@ -24,7 +24,7 @@
   "score_direction": "higher means falsified",
   "run_id": "fa2a28937943",
   "status": "frozen",
-  "version": "v2",
+  "version": "Adapter-Base",
   "primary": "adapter",
   "neural": "adapter",
   "arm": "A2",
@@ -41,7 +41,7 @@
       "A2": 0.71108,
       "A3": 0.69882
     },
-    "v2_minus_v1": [
+    "adapter_minus_relation": [
       {
         "metric": "macro_f1",
         "comparison": "A2 minus A0",
@@ -63,5 +63,5 @@
     }
   },
   "neural_sha256": "b6fdc488cfa94b8c7f8553f444863b5edc02f0b04e3ebae00f02d386cb4db71a",
-  "note": "Test and VERITE were used once before by v1; v2 results are a second use of both."
+  "note": "Test and VERITE were used once before by the Relation model; Adapter-Base results are a second use of both."
 }

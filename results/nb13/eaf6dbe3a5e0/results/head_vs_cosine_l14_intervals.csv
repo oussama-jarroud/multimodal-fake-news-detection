@@ -1,0 +1,3 @@
+metric,comparison,difference,low,high
+macro_f1,Adapter-Large minus cosine L/14,0.03855923438009812,0.031469715206656396,0.045931239486676045
+paired_ranking,Adapter-Large minus cosine L/14,0.02648063781321186,0.01935744115413812,0.03502277904328022

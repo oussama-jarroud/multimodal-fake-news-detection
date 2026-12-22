@@ -1,6 +1,26 @@
 # Beyond Shortcuts — Multimodal Misinformation Detection
 
-A two-person Master's deep-learning project focused on out-of-context image-caption pairs. NewsCLIPpings Merged/Balanced is the main benchmark; Fakeddit is a preliminary audit and VERITE is a proposed external benchmark. A predicted mismatch is not a verified verdict on factual truth.
+Detects **out-of-context image–caption pairs**: a real photo published with a caption that belongs to another story. A two-person Master's deep-learning project. A predicted mismatch is not a verdict on factual truth.
+
+## Results
+
+| Model | What changed | Official test accuracy | VERITE, wrong-context photos (macro-F1) |
+|---|---|---:|---:|
+| CLIP similarity (ViT-B/32) | Baseline, no neural network | 65.4% | 0.665 |
+| Relation | First trained classifier | 68.1% | 0.641 |
+| Adapter-Base | Better classifier head | 72.1% | 0.665 |
+| **Adapter-Large** (final) | Same head, larger CLIP (ViT-L/14) | **84.1%** | **0.770** |
+
+The final model does not detect false dates, names or places on the right photo (0.479 macro-F1 on VERITE). The official test and VERITE were each scored three times, once per model; each model was chosen on validation data.
+
+## Where to start
+
+| You want to | Read or run |
+|---|---|
+| Understand the project | [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) |
+| Put the model in the web app | [docs/WEB_APP_HANDOFF.md](docs/WEB_APP_HANDOFF.md) |
+| Find a result table or figure | [results/README.md](results/README.md) |
+| Try one photo | `python scripts/predict.py photo.jpg "caption"` (needs the local weights) |
 
 ## Local setup (CPU)
 
@@ -26,11 +46,28 @@ In VS Code select the `.venv` interpreter/kernel. Run Notebook 01, verify `data/
 
 ## Repository layout
 
-- `notebooks/`: preparation and diagnostics (01, 02); add model notebooks separately.
-- `src/`: reusable project modules, to be implemented.
-- `tests/`: tests for future reusable modules.
-- `docs/`: data contract and project decisions.
-- `data/`: generated local datasets, download cache and audits; ignored by Git.
+```text
+notebooks/   01–03 data preparation and evaluation rules
+             04–10 baselines and the Relation model
+             11    Adapter-Base
+             12–13 Adapter-Large (12 runs on Kaggle)
+src/         research_data.py      loading, batching and metrics, used everywhere
+             train_adapter.py      trains the adapter models
+             compare_*.py          validation comparisons
+             evaluate_*.py         freezes a model and scores it once
+             heads/                network definitions
+             large_clip_data.py, archive_reader.py, altered_captions.py   data helpers
+scripts/     predict.py            score a photo and caption
+             build_handoff.py      build the web-app package (with check_install.py)
+             prepare_external_inputs.py, stream_visualnews_references.py, run_notebook_local.py
+results/     saved tables, figures and model settings, one folder per notebook
+docs/        project guide, web-app instructions, data contract, Kaggle runbook, original plan
+tests/       unit tests
+data/        local datasets and features (not in Git)
+handoff/     generated web-app package (not in Git)
+```
+
+Run the tests with `python -m unittest discover -s tests -v`.
 
 ## Collaboration
 

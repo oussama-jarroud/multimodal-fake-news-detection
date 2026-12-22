@@ -1,6 +1,6 @@
-"""Fit v2 and v3 candidates on training features; choose epochs on validation macro-F1. Never reads test data.
+"""Fit the relation and adapter heads on training features; choose epochs on validation macro-F1. Never reads test data.
 
-    python src/train_v2.py OUT_DIR JOB [JOB ...]     JOB = arm:seed[:ablate[:heldout[:features]]]
+    python src/train_adapter.py OUT_DIR JOB [JOB ...]     JOB = arm:seed[:ablate[:heldout[:features]]]
     e.g. A2:42   A3:42:text (text-only control)   A0:42:none:3 (strategy 3 withheld)
          A2:42:none:pub-bbc (publisher withheld)   A2:42:none:none:l14 (CLIP ViT-L/14 vectors)
 """
@@ -15,8 +15,8 @@ import torch
 from torch.nn import functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT/'src'), str(ROOT/'src/v2_bundle')]
-import newsclip_head as head
+sys.path[:0] = [str(ROOT/'src'), str(ROOT/'src/heads')]
+import adapter_base as head
 import large_clip_data as lc
 import research_data as rd
 from sklearn.metrics import f1_score
@@ -47,7 +47,7 @@ def fit(train, val, job, out):
     torch.manual_seed(seed)
     dim = train.text.shape[1]
     if features != 'stored' and (cfg['architecture'] != 'adapter' or cfg['altered']): raise ValueError('Only A1 and A2 support other features')
-    net = head.ARCH[cfg['architecture']]() if features == 'stored' else lc.v3_head().AdapterHead(dim)
+    net = head.ARCH[cfg['architecture']]() if features == 'stored' else lc.large_head().AdapterHead(dim)
     opt = torch.optim.AdamW(net.parameters(), lr=cfg['lr'], weight_decay=cfg['weight_decay'])
     T, V, y = np.asarray(train.text), np.asarray(train.image), train.labels
     allowed, _ = lc.withheld(train.manifest, held)
@@ -86,7 +86,7 @@ def fit(train, val, job, out):
         yy = val.labels[choose]; zz = z[choose]
         f1 = f1_score(yy, zz >= 0, average='macro'); bce = float(np.logaddexp(0, (1-2*yy)*zz).mean())
         history.append(dict(epoch=epoch+1, train_loss=total/n, val_macro_f1=f1, val_bce=bce))
-        if best is None or (f1, -bce) > best[0]:              # same rule as v1: F1, then BCE, then earliest
+        if best is None or (f1, -bce) > best[0]:              # same rule as Notebook 05: F1, then BCE, then earliest
             best = ((f1, -bce), epoch+1, z, {k: x.detach().clone() for k, x in net.state_dict().items()})
     name = lc.fit_name(job)
     torch.save(dict(model='adapter' if arm != 'A0' else 'relation', arm=arm, architecture=cfg['architecture'], seed=seed, dim=dim, features=features,

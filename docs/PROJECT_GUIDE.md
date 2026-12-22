@@ -1,6 +1,6 @@
 # Image–caption mismatch detection: from dataset to working model
 
-**Project status, 21 December 2026.** The classifier is trained, selected, exported and evaluated on the official NewsCLIPpings test set. The raw CLIP encoder has been verified against six original VisualNews photos (revised rule, see §11). VERITE has been evaluated (NB09 run `e4cf0d29b357`), and raw image + caption inference runs (NB10 run `6d4f097ab510`, `scripts/predict.py`).
+**Project status, 22 December 2026.** The best model is **Adapter-Large** (CLIP ViT-L/14, §11c). The classifier is trained, selected, exported and evaluated on the official NewsCLIPpings test set. The raw CLIP encoder has been verified against six original VisualNews photos (revised rule, see §11). VERITE has been evaluated (NB09 run `e4cf0d29b357`), and raw image + caption inference runs (NB10 run `6d4f097ab510`, `scripts/predict.py`).
 
 **If the deadline is close:** read [the one-minute explanation](#1-the-one-minute-explanation), [the official results](#10-notebook-09--the-official-test), [the handoff and runnable demo](#12-notebook-10--web-application-handoff) and [the deadline checklist](#13-deadline-checklist). For the full story, follow the notebooks in order below.
 
@@ -8,13 +8,21 @@
 |---|---|
 | What did we build? | A model that scores how well one photograph fits one news caption. A higher score indicates a potential mismatch. |
 | What did we train? | Small neural classifiers on precomputed CLIP features. We did not train CLIP itself. |
-| Which model is shipped? | **v2 `adapter`**, 329,733 trainable parameters (Notebook 11, §11b). v1 `relation` (65,729 parameters, Notebooks 05–09) is kept as the comparison and fallback. |
-| Where are the weights? | `results/nb11/fa2a28937943/bundle/` (v2) — send the **whole `bundle/`**. v1: `results/nb08/8f88409a69f0/bundle/`. |
+| Which model is best? | **Adapter-Large** (Notebook 13, §11c), 460,805 trainable parameters. Adapter-Base (329,733 parameters, §11b) is the lighter fallback for the web app. Relation (65,729) is kept as a comparison. |
+| Where are the weights? | Adapter-Large: `results/nb13/eaf6dbe3a5e0/bundle/` plus `data/external/clip_large/`. Adapter-Base: `results/nb11/fa2a28937943/bundle/`. Relation: `results/nb08/8f88409a69f0/bundle/`. For the web app, send the package built by `scripts/build_handoff.py` (§12). |
 | Does it work locally? | Yes on stored embeddings. Section 12 reproduces six predictions on CPU. |
-| How well did it do? | Official test, v2: **72.05% accuracy, 0.7201 macro-F1, 0.8012 AUROC, 78.94% paired ranking**. v1: 68.10%, 0.6810, 0.7645, 72.03%. |
-| Do we need to train again? | No. Notebook 11 froze and evaluated v2. Test and VERITE have now been used twice, so don't tune further against them. |
+| How well did it do? | Official test, Adapter-Large: **84.07% accuracy, 0.8407 macro-F1, 0.9217 AUROC, 92.70% paired ranking**. Adapter-Base: 72.05%, 0.7201, 0.8012, 78.94%. Relation: 68.10%, 0.6810, 0.7645, 72.03%. |
+| Do we need to train again? | No. Notebook 13 froze and evaluated Adapter-Large. Test and VERITE have now been used three times, so don't tune further against them. |
 | Is the 91 GB archive required? | No. `scripts/stream_visualnews_references.py` streams the start of the archive and recovered 6 pristine training photos after 50 MB. |
-| Is VERITE evaluated? | Yes, on the 683 available-image examples: v2 0.525 macro-F1 / 0.661 AUROC, v1 0.517 / 0.660, cosine 0.542 / 0.666. No transfer gain over cosine. |
+| Is VERITE evaluated? | Yes, on the 683 available-image examples: Adapter-Large 0.581 macro-F1 / 0.719 AUROC, Adapter-Base 0.525 / 0.661, cosine B/32 0.542 / 0.666. Adapter-Large gains on out-of-context photos, not on false claims about the right photo. |
+
+**The three models, in order**
+
+| Name | What it is | How to introduce it |
+|---|---|---|
+| **Relation** (Notebooks 05–09) | First model: compares the CLIP ViT-B/32 vectors directly | "Our first model" |
+| **Adapter-Base** (Notebook 11) | Improved head: learns its own projection of photo and caption before comparing them | "An improved version with a better classifier" |
+| **Adapter-Large** (Notebooks 12–13) | Same head on the larger CLIP ViT-L/14 | "Our final model, with a larger image–text encoder" |
 
 This guide distinguishes the original [team proposal](MODELING_HANDOFF.md) from the actual Kaggle runs. The saved architecture, configurations and result tables determine what we can report. Paths in code blocks start at the repository root. Data and run artifacts may only exist in the private working copy.
 
@@ -40,7 +48,7 @@ photo   ──► CLIP image encoder ──► 512 numbers ─┘               
                                                    no mismatch flagged    review this pair
 ```
 
-The left side is the **encoder**. The right side is the **classifier**, also called the **head**. We already had the middle vectors for the benchmark. That is why a model could be trained without the original JPEGs. New uploads and VERITE start at the left and require a working encoder.
+The diagram shows Relation and Adapter-Base; Adapter-Large has the same flow with 768 numbers (CLIP ViT-L/14). The left side is the **encoder**. The right side is the **classifier**, also called the **head**. We already had the middle vectors for the benchmark. That is why a model could be trained without the original JPEGs. New uploads and VERITE start at the left and require a working encoder.
 
 ### What the labels mean
 
@@ -429,7 +437,7 @@ The hardest strategy remains near chance in row classification. The duplicate-ex
 
 The [preparation script](../scripts/prepare_external_inputs.py) reads the [Zenodo release](https://zenodo.org/records/10474450), checks the archive hash, joins annotation paths to article URLs, caches available images and builds the Kaggle ZIP. The original release ZIP contains annotations and URLs; `verite_input.zip` is the converted package to upload.
 
-I checked the local `data/external/verite_input.zip` against its CSV. All 683 references point to archive members. There are 457 distinct image paths because different captions can share an image. The release CSV contains 1,001 rows, one more than the frequently cited total of 1,000. Use the release actually processed as the coverage denominator.
+I checked `verite_input.zip` against its CSV. All 683 references point to archive members. There are 457 distinct image paths because different captions can share an image. The release CSV contains 1,001 rows, one more than the frequently cited total of 1,000. Use the release actually processed as the coverage denominator.
 
 | Exact release label | Binary target | Release | In ZIP | Missing | Coverage |
 |---|---:|---:|---:|---:|---:|
@@ -438,7 +446,7 @@ I checked the local `data/external/verite_input.zip` against its CSV. All 683 re
 | `out-of-context` | 1 | 325 | 231 | 94 | 71.1% |
 | **Total** | | **1,001** | **683** | **318** | **68.2%** |
 
-`verite_examples.csv` contains `example_id,image_path,caption,label`. `verite_labels.json` preserves the exact strings above. `verite_coverage.json` reports counts. The working folder also retains `missing_images.csv` and `verite_cache/`. No need to download this package again for the current study.
+`verite_examples.csv` contains `example_id,image_path,caption,label`. `verite_labels.json` preserves the exact strings above. `verite_coverage.json` reports counts. The working folder also retains `missing_images.csv`. The ZIP and the download cache were removed on 22 December because they duplicate `data/external/verite_input/`; zip that folder again if you need to upload it. No need to download this package again for the current study.
 
 **Why macro-F1 matters:** 457 mismatch rows out of 683 means always predicting mismatch would achieve about 66.9% accuracy. That says little about detection quality. Report binary macro-F1, both class recalls and the original categories. For `true`, a correct decision is no flag. For either mismatch category, a missed case is a prediction of 0. Compare both the number of misses and the miss rate. Do not invent caption pairs for paired ranking.
 
@@ -531,11 +539,11 @@ Create a separate private Kaggle version of Notebook 09. Attach the **full** Not
 
 **If reference images remain unavailable at submission:** report “External dataset prepared; evaluation pending encoder verification.” Leave external performance blank. The official test is still valid because it used the same precomputed feature pipeline as training. The unanswered question is transfer to raw images and other datasets.
 
-## 11b. Notebook 11 — improved model (v2)
+## 11b. Notebook 11 — Adapter-Base, the improved classifier head
 
 [Open Notebook 11](../notebooks/11_Improved_Adapter_Model.ipynb) · [Validation slices](../results/nb11/fa2a28937943/figures/validation_slices.png) · [Frozen spec](../results/nb11/fa2a28937943/bundle/freeze.json)
 
-### What limited v1
+### What limited the Relation model
 | Suspect | Evidence (validation) | Verdict |
 |---|---|---|
 | Data preparation | Fresh text vectors match stored ones, photos match their own rows, classes balanced | Not the problem |
@@ -548,18 +556,18 @@ Create a separate private Kaggle version of Notebook 09. Attach the **full** Not
 ### Validation ablation (3-seed means, cutoff 0)
 | Arm | Macro-F1 | AUROC | Paired ranking | Altered-caption AUROC |
 |---|---:|---:|---:|---:|
-| A0: v1 head, retrained | 0.6744 | 0.7524 | 70.96% | 0.634 |
+| A0: Relation head, retrained | 0.6744 | 0.7524 | 70.96% | 0.634 |
 | A1: adapter | 0.7108 | 0.7901 | 76.99% | 0.612 |
-| **A2: adapter + image noise (shipped)** | **0.7111** | **0.7904** | **77.06%** | 0.614 |
+| **A2: adapter + image noise (chosen as Adapter-Base)** | **0.7111** | **0.7904** | **77.06%** | 0.614 |
 | A3: A2 + altered-caption negatives | 0.6988 | 0.7794 | 75.66% | 0.691 |
 
 - A2 minus A0: +3.67 pp macro-F1, 95% interval [+2.89, +4.49]. A1 and A2 are effectively tied, so the noise made no measurable difference.
 - **A3 was rejected as a shortcut.** A text-only control reached the same altered-caption AUROC (0.692) without seeing the photo: it detected unnatural edits. A3 also cost 1.2 pp on the main task.
 - Image-only control: 0.532 macro-F1, near chance.
-- Withheld strategies (macro-F1, v1 head → v2): strategy 0 0.487 → 0.543, strategy 1 0.823 → **0.789 (worse)**, strategy 2 0.663 → 0.675, strategy 3 0.603 → 0.612. Mean 0.644 → 0.655.
+- Withheld strategies (macro-F1, Relation head → Adapter-Base): strategy 0 0.487 → 0.543, strategy 1 0.823 → **0.789 (worse)**, strategy 2 0.663 → 0.675, strategy 3 0.603 → 0.612. Mean 0.644 → 0.655.
 
 ### Official test (second use of this split)
-| 7,264 rows | Cosine | v1 relation | v2 adapter |
+| 7,264 rows | Cosine | Relation | Adapter-Base |
 |---|---:|---:|---:|
 | Accuracy | 65.38% | 68.10% | **72.05%** |
 | Macro-F1 | 0.6528 | 0.6810 | **0.7201** |
@@ -570,31 +578,138 @@ Create a separate private Kaggle version of Notebook 09. Attach the **full** Not
 | Duplicate-excluded macro-F1 | 0.6523 | 0.6806 | **0.7208** |
 | Strategy 0 / 1 / 2 / 3 macro-F1 | 0.501 / 0.835 / 0.648 / 0.621 | 0.534 / **0.845** / 0.691 / 0.653 | **0.637** / 0.830 / **0.729** / **0.685** |
 
-v2 minus v1: +3.92 pp macro-F1 [+3.02, +5.02]. v2 was chosen on validation only, but v1's test result was already known, so disclose this as a second use.
+Adapter-Base minus Relation: +3.92 pp macro-F1 [+3.02, +5.02]. Adapter-Base was chosen on validation only, but Relation's test result was already known, so disclose this as a second use.
 
 ### VERITE (683 available-image rows, second use)
-| Task | Metric | Cosine | v1 | v2 |
+| Task | Metric | Cosine | Relation | Adapter-Base |
 |---|---|---:|---:|---:|
 | All | Accuracy / macro-F1 / AUROC | 54.2% / 0.542 / 0.666 | 51.7% / 0.517 / 0.660 | 52.6% / 0.525 / 0.661 |
 | True vs out-of-context (457) | Accuracy / macro-F1 / AUROC | 67.0% / 0.665 / 0.750 | 65.0% / 0.641 / 0.733 | 67.2% / 0.665 / 0.749 |
 | True vs miscaptioned (452) | Accuracy / macro-F1 / AUROC | 54.0% / 0.507 / 0.581 | 53.1% / 0.490 / 0.586 | 52.4% / 0.479 / 0.571 |
 
-Every v2 difference on VERITE has an interval that includes zero. **The improvement is established on NewsCLIPpings, not across datasets.** The low overall accuracy partly reflects mixing two tasks, with two thirds of rows being mismatches. Out-of-context pairs are the trained task. Miscaptioned pairs keep the right photo and change the claim, which the training data doesn't contain; finding those probably needs external evidence.
+Every Adapter-Base difference on VERITE has an interval that includes zero. **The improvement is established on NewsCLIPpings, not across datasets.** The low overall accuracy partly reflects mixing two tasks, with two thirds of rows being mismatches. Out-of-context pairs are the trained task. Miscaptioned pairs keep the right photo and change the claim, which the training data doesn't contain; finding those probably needs external evidence.
 
-### Larger CLIP (ViT-L/14): future work unless Kaggle is fast
-It needs the original photos. The archive ran at 0.07 MB/s from the local machine. `scripts/kaggle_speed_test.py` measures it on Kaggle; about 3 MB/s is needed to finish in one session.
+## 11c. Notebooks 12 and 13 — Adapter-Large, with a larger CLIP
+
+[Notebook 12, Kaggle feature extraction](../notebooks/12_Large_CLIP_Features.ipynb) · [Notebook 13](../notebooks/13_Large_CLIP_Model.ipynb) · [Withheld-source figure](../results/nb13/eaf6dbe3a5e0/figures/withheld.png) · [Frozen spec](../results/nb13/eaf6dbe3a5e0/bundle/freeze.json)
+
+**Question:** with the same head and settings as Adapter-Base, do CLIP ViT-L/14 features improve accuracy and generalization? All 71,966 photos and 42,680 captions were re-encoded on Kaggle; none were missing.
+
+### Decision on validation (3-seed means)
+The rule was fixed before any ViT-L/14 result existed. All four checks passed.
+
+| Check | Adapter-Base | Adapter-Large |
+|---|---:|---:|
+| Macro-F1 | 0.711 | **0.838** (+12.7 pp, 95% interval [+11.8, +13.6]) |
+| Mean macro-F1, strategy withheld from training | 0.655 | **0.804** |
+| Mean macro-F1, publisher withheld from training | 0.674 | **0.810** |
+| Photo-only control (limit 0.56) | 0.532 | 0.530 |
+
+- **The larger CLIP causes the gain, not the photo files:** ViT-B/32 re-encoded from the same files gives 0.713, no measurable difference from Adapter-Base.
+- **The trained head still matters:** untrained ViT-L/14 similarity reaches 0.799; the head adds 3.9 pp [+3.2, +4.6]. This comparison was added after seeing the untrained result and was not part of the rule.
+
+### Official test (third use of this split)
+| 7,264 rows | Cosine B/32 | Adapter-Base | Cosine L/14 | Adapter-Large |
+|---|---:|---:|---:|---:|
+| Accuracy | 65.38% | 72.05% | 80.49% | **84.07%** |
+| Macro-F1 | 0.6528 | 0.7201 | 0.8048 | **0.8407** |
+| AUROC | 0.7197 | 0.8012 | 0.8881 | **0.9217** |
+| Average precision | 0.7143 | 0.8155 | 0.8918 | **0.9290** |
+| Paired ranking | 60.19% | 78.94% | 89.90% | **92.70%** |
+| Same-publisher macro-F1 | 0.6468 | 0.7081 | 0.8000 | **0.8300** |
+| Duplicate-excluded macro-F1 | 0.6523 | 0.7208 | 0.8046 | **0.8407** |
+| Strategy 0 / 1 / 2 / 3 macro-F1 | 0.501 / 0.835 / 0.648 / 0.621 | 0.637 / 0.830 / 0.729 / 0.685 | 0.777 / 0.913 / 0.841 / 0.679 | **0.805 / 0.925 / 0.879 / 0.754** |
+
+Adapter-Large minus Adapter-Base: +12.1 pp macro-F1 [+11.0, +13.0]. Adapter-Large minus cosine L/14: +3.6 pp [+2.8, +4.4].
+
+### VERITE (683 available-image rows, third use)
+| Task | Metric | Cosine B/32 | Adapter-Base | Cosine L/14 | Adapter-Large |
+|---|---|---:|---:|---:|---:|
+| All | Macro-F1 / AUROC | 0.542 / 0.666 | 0.525 / 0.661 | 0.511 / 0.716 | **0.581 / 0.719** |
+| True vs out-of-context (457) | Macro-F1 / AUROC | 0.665 / 0.750 | 0.665 / 0.749 | 0.688 / 0.844 | **0.770 / 0.865** |
+| True vs miscaptioned (452) | Macro-F1 / AUROC | 0.507 / 0.581 | 0.479 / 0.571 | 0.451 / 0.584 | 0.479 / 0.570 |
+
+- **Out-of-context photos:** Adapter-Large beats Adapter-Base by 10.4 pp macro-F1 [+6.0, +14.5]. This is the first measurable cross-dataset gain in the project.
+- **Miscaptioned photos: no improvement** (0.0 pp [−4.0, +4.4]). Adapter-Large finds 19% of them. The photo is right and only a claim is false, which needs external evidence.
+
+### Fresh news photos (scored once; an indication only)
+30 photos from CBC, ABC Australia and The Conversation, each with its own caption and a caption swapped with a similar photo (60 pairs). None of these outlets is in the training data.
+
+| | Cosine B/32 | Adapter-Base | Cosine L/14 | Adapter-Large |
+|---|---:|---:|---:|---:|
+| Accuracy | 81.7% | 81.7% | 83.3% | **88.3%** |
+| 95% interval | 71.7–90.0 | 73.3–90.0 | 73.3–91.7 | 80.0–95.0 |
+| AUROC | 0.893 | 0.910 | 0.941 | **0.952** |
+
+The intervals overlap, so this small set **does not prove** Adapter-Large is better than Adapter-Base. Adapter-Large flagged 29 of 30 swapped captions and wrongly flagged 6 of 30 real ones, mostly named politicians and athletes. Claude selected the photos and pairs before any scoring. The photos are copyrighted: keep them private.
+
+### Limits to state in the report
+- Test and VERITE were each used a third time. The Adapter-Large decision used validation only, but earlier test results were already known.
+- Part of the gain may flatter ViT-L/14. ViT-B/32 rates strategy 0 fakes at least as similar as the real pairs, which suggests they were selected with ViT-B/32 similarity and are unusually hard for it. The other strategies improve too.
+- ViT-L/14 was trained by OpenAI on web data that may include some of these photos. We cannot check this.
+
+### Cost on this laptop (CPU)
+| | Adapter-Base | Adapter-Large |
+|---|---:|---:|
+| CLIP download | 0.6 GB | 1.7 GB |
+| Peak memory | 1.1 GB | 2.1 GB |
+| Time per photo–caption pair | 0.15 s | 1.1 s |
+
+## 11d. Right photo, false claim: why Adapter-Large fails and what would fix it
+
+**The result.** On VERITE's "true vs miscaptioned" pairs, Adapter-Large gets 54.2% accuracy and 0.479 macro-F1, where guessing gives 50% accuracy. It finds only 19% of the false claims. Adapter-Large is final; this section explains the limit and the future work.
+
+**The reason.** In these pairs the true and the false caption describe the **same photo**:
+
+| | Caption |
+|---|---|
+| True | "An image of an anti-government protest in Brazil on March 13, 2016." |
+| False | "An image of an anti-government protest in Brazil on November 13, 2022." |
+
+Adapter-Large measures how well a photo fits a caption, and this photo fits both. In at least 94 of the 226 false claims, the year differs from the one in the true caption. The photo often cannot show which is right, so the answer must come from outside: when and where was it first published?
+
+The training data has no such cases either, because NewsCLIPpings fakes always use a different photo. Published work shows the same limit: AITR, trained on NewsCLIPpings, gets 81.0% on true vs out-of-context but 51.8% on true vs miscaptioned ([AITR paper, table 5](https://arxiv.org/abs/2407.13488)). AITR even uses retrieved evidence, but only by comparing similarities. **Evidence must be read and reasoned about, not just compared.**
+
+### Published solutions
+Accuracy on VERITE true vs miscaptioned. The papers use up to 338 examples per class and we have 226, so the numbers are only roughly comparable. We have not run any of these systems.
+
+| Approach | Accuracy | Would it work here? |
+|---|---:|---|
+| Adapter-Large (ours) | 54.2% | — |
+| Train on captions with swapped names, dates or places (NESt data) | up to 61.2% [1] | Unlikely to be enough. Our similar trial (arm A3, §11b) learned to spot the edits without looking at the photo. |
+| Train on false captions written by a vision-language model (LAMAR) | 66.0% [1] | Partly. Best trained model here without outside evidence. The data is available on request only; generating it took 18.3 hours on an RTX 4090. |
+| Ask an open vision-language model (LLaVA 1.6, 7B) | 66.9% [1] | Partly. Drops to 62.0% on newer cases, and is heavy for a web server. |
+| Ask GPT-4o with step-by-step reasoning | 76.5% [2] | Doubtful. It has probably seen many of these fact-checks. On claims published after its training data, a different and harder test, it gets 31.4%. |
+| Vision-language model + web search + reverse image search (DEFAME) | **83.3%** [2] | Yes, as a separate system. About 4 minutes and $0.13 per claim, with paid services. |
+
+[1] [LAMAR paper](https://arxiv.org/abs/2504.06010), tables 1, 2 and 5. [2] [DEFAME paper](https://arxiv.org/abs/2412.10510), tables 3 and 5.
+
+### Proposed future design
+1. **Adapter-Large first:** it is fast and flags photos that don't fit the caption.
+2. **Evidence search second**, for pairs Adapter-Large does not flag: a reverse image search finds earlier uses of the photo, and a language model compares their date, place and people with the caption.
+3. **A new labelled test set.** VERITE has been used three times and this design was motivated by its results, so it can't give a fair score. Fact-checking sites must be excluded from the search, or the system may simply find the answer.
 
 ## 12. Notebook 10 — web application handoff
 
-> **Use v2 for the web app:** `results/nb11/fa2a28937943/bundle/`, which `scripts/predict.py` loads by default. The stored-embedding example below and NB10 document **v1**. The interface is the same.
+> **Use Adapter-Large if the server has at least 3 GB of free memory and about 1 second per photo is acceptable; otherwise use Adapter-Base.** The web developer needs only the hand-off package below. The stored-embedding example and Notebook 10 further down document the first model (Relation) and are kept for reference.
 
 [Open Notebook 10](../notebooks/10_Verified_Image_Caption_Inference.ipynb) · [Actual loader and architecture](../results/nb08/8f88409a69f0/bundle/newsclip_head.py)
 
-### What to give your friend today
+### Wording for the app
+Adapter-Large cannot confirm that names, dates or places are true (§11d). Under every "no mismatch" result, show:
 
-- Privately transfer the **entire** `results/nb11/fa2a28937943/bundle/` directory (v2), `scripts/predict.py` and `data/external/clip_input/clip_local/`. The loader needs `newsclip_head.py`, `neural.pt` and `freeze.json`. Retain `protocol_checks.py` too. Keep the complete Notebook 08 run separately for Kaggle. Do not send the Notebook 04 baseline weights by mistake.
-- Share this section and, if permitted, a small aligned validation feature sample for a backend test. The local example below reads the first six rows directly. The classifier needs NumPy and PyTorch; CLIP is not needed for this test.
-- Agree that **embedding demo** and **new image upload** are two different application modes. The first can run now. Release the second as verified only when the encoder checks pass.
+> This tool only checks whether the photo fits the caption. It does not verify names, dates or places.
+
+A link to a reverse image search is a cheap extra that lets users check the origin themselves.
+
+### What to give the web developer
+
+```bash
+python scripts/build_handoff.py                 # Adapter-Large -> handoff/image-caption-checker.zip (about 1.7 GB)
+python scripts/build_handoff.py --model base    # Adapter-Base  -> handoff/image-caption-checker-light.zip (about 0.6 GB)
+```
+
+The ZIP is self-contained: instructions, `predict.py`, `model/`, `clip/`, `requirements.txt` and a check that confirms the installation. Send it privately (for example by Google Drive). It is not stored in Git because the CLIP file is too large for GitHub. The instructions are also in [WEB_APP_HANDOFF.md](WEB_APP_HANDOFF.md).
 
 ### Runnable CPU check on the existing local data
 
@@ -631,11 +746,13 @@ relation 0.0
 
 The corresponding manifest labels are `[0,1,0,1,0,1]`. The third row is an original image incorrectly flagged by a small positive logit. Its group's replacement receives a much higher score, so the ranking is still correct. This is a concrete demonstration of the difference between ranking and classification. These six examples are a wiring check, not a performance estimate.
 
-### Backend contract
+### Backend contract (stored vectors only)
+
+For photos and captions, use the package above. This section describes the lower-level interface of the Relation model.
 
 1. **At startup:** load the trusted bundle once with `head.load_bundle`. Read `primary` and `thresholds` from `freeze.json`. The loader sets evaluation mode so dropout is disabled. Keep models in memory between requests.
 2. **Embedding input:** supply two finite L2-normalized `float32` NumPy arrays with exactly the same shape `[N,512]`, text first and image second. For one request use `[1,512]`, not `[512]`. Each row must represent the same example in both arrays. The loader checks norms and shape but cannot detect swapped examples.
-3. **Prediction:** `z = float(head.score(models[name], t, v)[0])` for one row. Flag if `z >= spec['thresholds'][name]`. Return the model version, score and flag. Use the loader's feature construction; do not build the proposed 2,049-vector manually.
+3. **Prediction:** `z = float(head.score(models[name], t, v)[0])` for one row. Flag if `z >= spec['thresholds'][name]`. Return the model name, score and flag. Use the loader's feature construction; do not build the proposed 2,049-vector manually.
 4. **Display:** a score is evidence under this model, not a calibrated probability of misinformation. `sigmoid(z)` does not establish factual confidence. Show “Possible mismatch — check the original source” or “No mismatch flagged — context still needs verification.”
 
 Example response for the second validation row, shown as a suggested web API contract:
@@ -660,7 +777,7 @@ python scripts/predict.py data/external/queries/images/photo_3.jpg "Selleck can 
 ```python
 from predict import MismatchDetector          # scripts/ on sys.path
 detector = MismatchDetector()                 # load once at startup (CLIP + head, CPU)
-detector.predict('photo.jpg', 'caption')      # -> model, run_id, mismatch_logit, threshold, flagged, clip_cosine, message
+detector.predict('photo.jpg', 'caption')      # -> model, run_id, mismatch_logit, threshold, flagged, clip_cosine, answer, message
 ```
 
 NB10 demo (run `6d4f097ab510`): 6 recovered photos, each with its own caption and with another photo's caption. Results:
@@ -668,7 +785,7 @@ NB10 demo (run `6d4f097ab510`): 6 recovered photos, each with its own caption an
 - 4 of 6 own captions were not flagged. The two false alarms had logits +0.07 and +0.47.
 - For every photo, the swapped caption scored higher than the own caption.
 
-v2 on the same 12 queries (`results/nb11/fa2a28937943/results/demo_queries.csv`): 5 of 6 swapped captions flagged and 5 of 6 own captions not flagged. Two photos (0 and 3) rank the pair the wrong way by a small margin.
+Adapter-Base on the same 12 queries (`results/nb11/fa2a28937943/results/demo_queries.csv`): 5 of 6 swapped captions flagged and 5 of 6 own captions not flagged. Two photos (0 and 3) rank the pair the wrong way by a small margin.
 
 **These six photos are training examples.** They show that the pipeline runs; they are not evidence of accuracy.
 
@@ -691,54 +808,62 @@ The query CSV needs `example_id,image_path,caption`; use unique IDs and paths re
 
 | Priority | Owner | Action | Completion criterion |
 |---|---|---|---|
-| 1 — now | Modeling | Preserve the full 08, 09 and 11 runs; share the **11** bundle privately. | Teammate can locate the model, loader, decision specification and run ID. |
+| 1 — now | Modeling | Build and send the hand-off package (§12). Preserve the full 08, 09, 11 and 13 runs. | The web developer runs `python check_install.py` and sees `ALL CHECKS PASSED`. |
 | 2 — now | Web developer | Integrate the CPU embedding example and score display. | Same six decisions as section 12. No unverified upload claims. |
 | 3 — now | Both | Draft methods, results and limitations; prepare slides using the official table. | Validation and test results are clearly distinguished; negative ranking result included. |
 | 4 — **done** | Modeling | Recovered six training originals by streaming the archive. | CLIP package passes the revised rule (§11). |
 | 5 — **done** | Modeling | Ran 09 external and 10 with queries (locally). | `results/nb09/e4cf0d29b357`, `results/nb10/6d4f097ab510`. |
-| 6 — now | Web developer | Use `scripts/predict.py` (`MismatchDetector`), with `bundle/` and `data/external/clip_input/clip_local/`. | Same logits as `results/nb11/fa2a28937943/results/demo_queries.csv` on `data/external/queries/`. |
+| 6 — now | Web developer | Follow `README.md` in the package. Show the wording from §12. | The app shows the same answers as the package's `example_pairs.csv`. |
 
 If time runs out, finish priorities 1–3 first. A working classifier, reproducible benchmark, honest embedding demonstration and documented raw-input limitation form a coherent submission. Do not delay the report while waiting for the archive.
 
 ### Suggested report structure
 
 1. **Introduction:** show why a genuine photograph can mislead. State the two research questions and restrict the scope to image–caption consistency.
-2. **Related work:** explain CLIP, NewsCLIPpings, similarity-based verification and VERITE. Distinguish systems that retrieve external evidence from this two-input system.
+2. **Related work:** explain CLIP, NewsCLIPpings, similarity-based verification and VERITE. Distinguish systems that retrieve external evidence (DEFAME) from this two-input system.
 3. **Data:** include the split table, one paired example, metadata provenance, class balance, exclusions and duplicate audit. Credit the data preparation and evaluation handoff.
-4. **Methods:** diagram the encoders and both heads (v1 relation, 65,729 parameters; v2 adapter, 329,733). Specify feature order, BCE, ranking ablation and frozen decision rules. Describe the actual implementation, not the initial proposal.
-5. **Experimental design:** summarize seeds, checkpoint selection, controls, group bootstrap, standard slices and held-out folds. State that the test set did not guide model selection.
-6. **Results:** separate validation model comparison from official test results. Include precision–recall trade-offs, the confusion table, the strategy gap and uncertainty on validation comparisons.
+4. **Methods:** diagram the encoders and both heads (Relation, 65,729 parameters; Adapter-Base, 329,733) and the change to CLIP ViT-L/14 in Adapter-Large (same adapter design, 460,805). Specify feature order, BCE, ranking ablation and frozen decision rules. Describe the actual implementation, not the initial proposal.
+5. **Experimental design:** summarize seeds, checkpoint selection, controls, group bootstrap, standard slices and held-out folds. State that each model was selected on validation only, that Adapter-Large had a decision rule fixed in advance, and that test and VERITE were each used three times.
+6. **Results:** separate validation model comparison from official test results. Include precision–recall trade-offs, the confusion table, the strategy gap and uncertainty on validation comparisons. Show Adapter-Large beside cosine L/14, so the reader can separate the encoder's gain from the head's, and split VERITE by type (§11c).
 7. **Application:** show the backend input/output contract, a reproducible example and the verified scope of the demo.
-8. **Limitations and next steps:** synthetic replacement patterns, pooled representations, metadata provenance, near-duplicates, lack of factual evidence, partial VERITE coverage and verification status. Add external results only after the run exists.
+8. **Limitations and next steps:** synthetic replacement patterns, pooled representations, metadata provenance, near-duplicates, partial VERITE coverage, repeated use of the test sets, and the failure on false claims about the right photo with its possible solutions (§11d).
 
 ### Suggested eight-slide presentation
+
+Use the model names, not version numbers: first model → improved classifier → larger encoder.
 
 | Slide | Main point | Visual |
 |---|---|---|
 | 1 | Real photographs can be used in misleading contexts. | One illustrative caption, two possible contexts. |
 | 2 | Balanced groups let us measure classification and ranking separately. | One group and split counts from section 2. |
-| 3 | CLIP provides a shared representation, but cosine misses hard cases. | Pipeline plus the strategy 0/1 validation gap. |
-| 4 | The relation head learns from products, differences and cosine. | Architecture diagram from section 7. |
-| 5 | Controls isolate what helped. | Compact vs relation vs compact + ranking, with validation intervals. |
-| 6 | The selected model improves official macro-F1 and ranking, with a recall cost. | Two-model test table and error counts. |
-| 7 | Robustness varies by construction strategy. | Strategy 0 versus 1; label held-out validation separately from test. |
-| 8 | Demonstrate the model and state what remains unverified. | CPU prediction or verified raw demo, current VERITE coverage and next step. |
+| 3 | CLIP turns the photo and caption into comparable vectors; a small network judges the match. | Pipeline from section 1, with 768 numbers for Adapter-Large. |
+| 4 | Two improvements: a better classifier head, then a larger CLIP. | Relation → Adapter-Base → Adapter-Large, official accuracy: 68.1% → 72.1% → 84.1%. |
+| 5 | The larger CLIP brings most of the gain; the trained head still adds 3.6 points. | Official macro-F1: Adapter-Base 0.720, cosine L/14 0.805, Adapter-Large 0.841. |
+| 6 | Adapter-Large handles news sources it never trained on. | `results/nb13/eaf6dbe3a5e0/figures/withheld.png`; publishers withheld: 0.674 → 0.810 (validation). |
+| 7 | On real-world VERITE, Adapter-Large finds wrong-context photos but not false claims. | Macro-F1 Adapter-Base → Adapter-Large: out-of-context 0.665 → 0.770; miscaptioned 0.479 → 0.479. The Brazil example from section 11d. |
+| 8 | Demo, limits and next step: evidence search. | Live prediction, then the two-stage design from section 11d. |
 
 ### Report-ready summary
 
-> We evaluated lightweight image–caption mismatch classifiers using frozen CLIP ViT-B/32 representations on NewsCLIPpings Merged/Balanced. A first model (v1) combining coordinate-wise products, absolute differences and cosine similarity reached 0.6810 macro-F1 on 7,264 official test pairs, compared with 0.6528 for a train-fitted cosine baseline. Validation experiments then indicated that head design, rather than data volume or parameter count alone, limited v1. A second model (v2) that learns a projection of each modality before comparing them reached 0.7201 macro-F1 and 78.94% paired ranking accuracy. It was selected on validation data only, but this was the second use of the test split. Neither a pairwise margin loss nor altered-caption negatives helped; a text-only control showed that the latter taught an editing artefact. On 683 available VERITE examples, v2 did not measurably improve on v1 or cosine. The results support improved in-dataset mismatch detection; they do not establish factual verification or cross-dataset generalization.
+> We evaluated lightweight image–caption mismatch classifiers using frozen CLIP ViT-B/32 representations on NewsCLIPpings Merged/Balanced. A first model (Relation) combining coordinate-wise products, absolute differences and cosine similarity reached 0.6810 macro-F1 on 7,264 official test pairs, compared with 0.6528 for a train-fitted cosine baseline. Validation experiments then indicated that head design, rather than data volume or parameter count alone, limited Relation. A second model (Adapter-Base) that learns a projection of each modality before comparing them reached 0.7201 macro-F1 and 78.94% paired ranking accuracy. It was selected on validation data only, but this was the second use of the test split. Neither a pairwise margin loss nor altered-caption negatives helped; a text-only control showed that the latter taught an editing artefact. On 683 available VERITE examples, Adapter-Base did not measurably improve on Relation or cosine. Replacing the encoder with CLIP ViT-L/14 while keeping the same head (Adapter-Large) raised official macro-F1 to 0.8407, against 0.8048 for ViT-L/14 similarity alone; this was the third use of the test split. Adapter-Large also improved out-of-context detection on VERITE (0.770 versus 0.665 macro-F1) but not detection of miscaptioned photos (0.479 for both), where the photo fits the caption and only a date, name or place is false. The results support better mismatch detection within and across datasets for out-of-context photos; they do not establish factual verification, which would need external evidence.
 
 ### Questions to expect in the defense
 
 **Why is the publisher rule more accurate than the model?** It exploits a benchmark construction pattern using metadata the web app cannot assume. Its purpose is to reveal a shortcut, not to compete as a content classifier.
 
-**Why use a neural network when cosine already works?** Cosine collapses 512 relationships into one scalar. The relation model retains coordinate-level information and learns a nonlinear combination. The controlled comparison supports an improvement in this setting, not universal superiority.
+**Why use a neural network when cosine already works?** Cosine reduces the whole comparison to one number. The trained head keeps the individual values and learns which ones matter. With the same ViT-L/14 features on the official test, it raises macro-F1 from 0.805 to 0.841 (+3.6 pp, 95% interval [+2.8, +4.4]).
 
-**Why is 72.03% not the application's accuracy?** It measures which image receives the larger mismatch score when given a matched and mismatched version of the same caption. The application's individual decisions correspond to 68.10% official row accuracy.
+**Why is 92.70% not the application's accuracy?** It measures which image receives the larger mismatch score when given a matched and mismatched version of the same caption. The application judges one pair at a time, which corresponds to Adapter-Large's 84.07% official accuracy.
 
 **Why can the classifier run without CLIP?** It can run only if someone already calculated the vectors. CLIP is required to transform a new photo and caption into those inputs.
 
-**What is the contribution?** A reproducible comparison of lightweight fusion methods, a matched ranking-loss experiment, and robustness analysis with a frozen benchmark. Products, absolute differences, BCE and margin losses are established techniques. Avoid claiming a new mathematical operation or state-of-the-art performance.
+**Why does it fail on false claims about the right photo?** The photo fits both the true and the false caption; only a date, name or place differs. Nothing in the photo settles it, so Adapter-Large scores 54.2%, close to guessing. Published models of the same kind have the same limit (§11d).
+
+**Why not just use GPT?** GPT-4o reaches 76.5% on VERITE's false claims, but it has probably seen many of those fact-checks during training. On claims published later, a different and harder test, it gets 31.4%. Adding web search raises that to 69.7%, at about 4 minutes and $0.13 per claim ([DEFAME](https://arxiv.org/abs/2412.10510)). Adapter-Large takes about 1 second on a laptop, costs nothing per photo and suits a first check.
+
+**Did you tune on the test set?** No. Each version was chosen on validation. The test set and VERITE were scored three times, once per version, and we say so.
+
+**What is the contribution?** A reproducible comparison of lightweight fusion methods, a matched ranking-loss experiment, a controlled test of a larger encoder, and robustness analysis with a frozen benchmark. Products, absolute differences, BCE and margin losses are established techniques. Avoid claiming a new mathematical operation or state-of-the-art performance.
 
 ## 14. Reproduction map and references
 
@@ -754,7 +879,9 @@ For exact Kaggle attachments, see the [Kaggle runbook](kaggle_modeling_runbook.m
 | 09 official | `9fc3be149e69` | Full 08 + development + official test package. |
 | 09 external | `e4cf0d29b357` | Full 08 + development + CLIP references (revised rule) + VERITE. Run locally with `scripts/run_notebook_local.py`. |
 | 10 | `6d4f097ab510` | Full 08 + development + CLIP references + 12 demo queries (6 recovered photos × own/swapped caption). |
-| 11 (v2) | `fa2a28937943` | Development + verified CLIP text encoder + `src/*_v2.py`; test and VERITE for the final evaluation. Runs locally. |
+| 11 (Adapter-Base) | `fa2a28937943` | Development + verified CLIP text encoder + `src/train_adapter.py`, `src/compare_base.py`, `src/evaluate_base.py`; test and VERITE for the final evaluation. Runs locally. |
+| 12 | Kaggle, 22 December 2026 | VisualNews photo archive; output in `data/external/large_clip/`. |
+| 13 (Adapter-Large) | `eaf6dbe3a5e0` | Development + Notebook 12 features + `src/train_adapter.py`, `src/compare_large.py`, `src/evaluate_large.py`; test and VERITE for the final evaluation. Runs locally. |
 
 The saved 08 environment records a Tesla T4, Python 3.13.16, PyTorch 2.11.0+cu130, NumPy 2.1.3, pandas 2.3.3 and scikit-learn 1.6.1. The CPU example does not require CUDA. For provenance retain each run's `configs/`, figures, results and completion marker. Keep private datasets, checkpoints and row-level outputs out of public Git history.
 
@@ -765,5 +892,7 @@ The saved 08 environment records a Tesla T4, Python 3.13.16, PyTorch 2.11.0+cu13
 - [Learning Transferable Visual Models From Natural Language Supervision](https://proceedings.mlr.press/v139/radford21a.html) — CLIP.
 - [VisualNews](https://github.com/FuxiaoLiu/VisualNews) — underlying news data.
 - [VERITE paper](https://link.springer.com/article/10.1007/s13735-023-00312-6) and [release](https://zenodo.org/records/10474450) — external benchmark and annotations.
-- [Similarity over Factuality](https://arxiv.org/abs/2407.13488) — related work; evidence-assisted settings are not directly comparable to our two-input protocol.
-- [Frozen specification](../results/nb08/8f88409a69f0/bundle/freeze.json), [robustness table](../results/nb08/8f88409a69f0/results/robustness_summary.csv) and [official measurements](../results/nb09/9fc3be149e69/results/official_test.csv) — sources for the actual exported model and results.
+- [Similarity over Factuality](https://arxiv.org/abs/2407.13488) (MUSE and AITR) — related work and the published failure on miscaptioned photos; its evidence-assisted settings are not directly comparable to our two-input protocol.
+- [Latent Reconstruction from Generated Data (LAMAR)](https://arxiv.org/abs/2504.06010) — training on generated false captions.
+- [DEFAME](https://arxiv.org/abs/2412.10510) — fact-checking with web and reverse image search.
+- [Frozen specification](../results/nb08/8f88409a69f0/bundle/freeze.json), [robustness table](../results/nb08/8f88409a69f0/results/robustness_summary.csv) and [official measurements](../results/nb09/9fc3be149e69/results/official_test.csv) — sources for Relation. For Adapter-Large: [frozen specification](../results/nb13/eaf6dbe3a5e0/bundle/freeze.json) and [official measurements](../results/nb13/eaf6dbe3a5e0/results/official_test.csv).

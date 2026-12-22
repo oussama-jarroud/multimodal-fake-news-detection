@@ -1,4 +1,4 @@
-"""Freeze v3 (CLIP ViT-L/14 + adapter) after the validation decision, then score test, VERITE and the fresh photos once each."""
+"""Freeze Adapter-Large (CLIP ViT-L/14 + adapter) after the validation decision, then score test, VERITE and the fresh photos once each."""
 from pathlib import Path
 import hashlib
 import json
@@ -9,13 +9,13 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score, roc_auc_score, roc_curve
 
-import analyze_v3 as an
-import finalize_v2 as v2
+import compare_large as an
+import evaluate_base as base
 import large_clip_data as lc
 import research_data as rd
 
-ROOT = v2.ROOT
-V2 = ROOT/'results/nb11/fa2a28937943/bundle'
+ROOT = base.ROOT
+BASE = ROOT/'results/nb11/fa2a28937943/bundle'
 CLIP_SOURCE, CLIP_FOLDER = 'openai/clip-vit-large-patch14', 'data/external/clip_large'
 
 
@@ -26,7 +26,7 @@ def cosine_cutoff(train):
 
 
 def uncertain_zone(val, z, target=.845):
-    """Smallest half-width (steps of 0.1) that reaches v2's validation accuracy on the answered rows."""
+    """Smallest half-width (steps of 0.1) that reaches Adapter-Base's validation accuracy on the answered rows."""
     right = (z >= 0) == val.labels
     for w in np.arange(0, 5, .1):
         inside = abs(z) >= w
@@ -38,16 +38,16 @@ def uncertain_zone(val, z, target=.845):
 def freeze(out, val, evidence, cosine_cut, seed=42):
     b = Path(out)/'bundle'; b.mkdir(parents=True); name = lc.fit_name(f'A2:{seed}:none:none:l14')
     shutil.copyfile(an.FITS/f'{name}.pt', b/'neural.pt')
-    shutil.copyfile(ROOT/'src/v3_bundle/newsclip_head.py', b/'newsclip_head.py')
-    shutil.copyfile(V2/'protocol_checks.py', b/'protocol_checks.py')
+    shutil.copyfile(ROOT/'src/heads/adapter_large.py', b/'newsclip_head.py')
+    shutil.copyfile(BASE/'protocol_checks.py', b/'protocol_checks.py')
     zone = uncertain_zone(val, an.load('l14', seed)['z'])
-    spec = dict(run_id=Path(out).name, status='frozen', version='v3', primary='adapter', neural='adapter', arm='A2', export_seed=seed, dimensions=768,
+    spec = dict(run_id=Path(out).name, status='frozen', version='Adapter-Large', primary='adapter', neural='adapter', arm='A2', export_seed=seed, dimensions=768,
                 decision='score >= threshold', score_direction='higher means falsified', label_mapping={'0': 'pristine', '1': 'falsified'},
                 preprocessing='EXIF transpose, RGB, CLIP processor, L2-normalized float32 projected embeddings',
                 clip_source=CLIP_SOURCE, clip_folder=CLIP_FOLDER, thresholds={'adapter': 0.0, 'cosine': cosine_cut},
                 uncertain_below=zone['uncertain_below'], uncertain_validation=zone, previous_run='fa2a28937943', validation_evidence=evidence,
                 neural_sha256=hashlib.sha256((b/'neural.pt').read_bytes()).hexdigest(),
-                note='Test and VERITE were already used by v1 and v2; v3 results are a third use of both.')
+                note='Test and VERITE were already used by the Relation and Adapter-Base models; Adapter-Large results are a third use of both.')
     (b/'freeze.json').write_text(json.dumps(spec, indent=2))
     return b
 
@@ -55,24 +55,24 @@ def freeze(out, val, evidence, cosine_cut, seed=42):
 def score_all(small, large, bundle=None):
     """small, large: (text, image) for the same rows in ViT-B/32 and ViT-L/14. Returns scores and fixed cutoffs per model."""
     cosine = lambda t, v: -np.clip((np.asarray(t)*np.asarray(v)).sum(1), -1, 1)
-    z, cuts = {'cosine B/32': cosine(*small)}, {'cosine B/32': v2.CUT_COSINE}
-    for name, folder, x in (('v2 adapter', V2, small), ('v3 adapter', bundle, large)):
+    z, cuts = {'cosine B/32': cosine(*small)}, {'cosine B/32': base.CUT_COSINE}
+    for name, folder, x in (('Adapter-Base', BASE, small), ('Adapter-Large', bundle, large)):
         if folder is None:
             continue
-        head = v2.module(Path(folder)/'newsclip_head.py', 'head_'+name[:2]); spec, models = head.load_bundle(folder)
+        head = base.module(Path(folder)/'newsclip_head.py', 'head_'+name); spec, models = head.load_bundle(folder)
         z[name], cuts[name] = head.score(models['adapter'], np.asarray(x[0]), np.asarray(x[1])), 0.0
-        if name == 'v3 adapter':
+        if name == 'Adapter-Large':
             z['cosine L/14'], cuts['cosine L/14'] = cosine(*x), spec['thresholds']['cosine']
     return z, cuts
 
 
-def compare(y, z, cuts, clusters, main='v3 adapter', n=500):
+def compare(y, z, cuts, clusters, main='Adapter-Large', n=500):
     """main minus every other model, with paired intervals that resample whole clusters."""
     others = [m for m in z if m != main]
     def scores(i):
         one = lambda m: (f1_score(y[i], z[m][i] >= cuts[m], average='macro'), roc_auc_score(y[i], z[m][i]))
         a = one(main); return np.array([[a[0]-b[0], a[1]-b[1]] for b in map(one, others)])
-    point, (lo, hi) = scores(np.arange(len(y))), v2.interval(clusters, scores, n)
+    point, (lo, hi) = scores(np.arange(len(y))), base.interval(clusters, scores, n)
     return pd.DataFrame([dict(comparison=f'{main} minus {m}', metric=k, difference=point[i, j], low=lo[i, j], high=hi[i, j])
                          for i, m in enumerate(others) for j, k in enumerate(('macro_f1', 'roc_auc'))])
 
@@ -97,7 +97,7 @@ def verite(bundle):
     for task, keep in (('all', None), ('true vs out-of-context', 'out-of-context'), ('true vs miscaptioned', 'miscaptioned')):
         i = np.arange(len(q)) if keep is None else np.flatnonzero(np.isin(label, ['true', keep])); y = (label[i] != 'true').astype(int)
         zi = {k: x[i] for k, x in z.items()}
-        tables += [dict(task=task, model=k, n=len(i), **v2.summary(y, zi[k], cuts[k])) for k in z]
+        tables += [dict(task=task, model=k, n=len(i), **base.summary(y, zi[k], cuts[k])) for k in z]
         diffs.append(compare(y, zi, cuts, article[i]).assign(task=task))
     return pd.DataFrame(tables), pd.concat(diffs)
 
@@ -118,11 +118,13 @@ def fresh(bundle=None, folder=ROOT/'data/external/fresh_test'):
     """One-time score on the hand-collected photos. Small sample: an indication only."""
     from predict import MismatchDetector
     q = load_fresh(folder); x = []
-    for b in (V2, bundle):
+    for b in (BASE, bundle):
         if b is None: x.append(None); continue
         d = MismatchDetector(b); parts = [d.embed([folder/p for p in q.image_path[i:i+4]], q.caption[i:i+4]) for i in range(0, len(q), 4)]
         x.append([np.concatenate([p[k] for p in parts]) for k in (0, 1)]); del d
     z, cuts = score_all(x[0], x[1], bundle); y = q.label.to_numpy()
-    def interval(k): return v2.interval(q.image_path.to_numpy(), lambda i: np.array([((z[k][i] >= cuts[k]) == y[i]).mean()]), 1000)[:, 0]
-    rows = [dict(model=k, n=len(y), **v2.summary(y, z[k], cuts[k]), accuracy_low=interval(k)[0], accuracy_high=interval(k)[1]) for k in z]
+    # Photos that swap captions are one unit; sources.csv records which photos belong together.
+    unit = q.image_path.map(pd.read_csv(folder/'sources.csv').set_index('image_path').topic_pair).to_numpy(); rd.require(not pd.isna(unit).any(), 'Photo missing from sources.csv')
+    def interval(k): return base.interval(unit, lambda i: np.array([((z[k][i] >= cuts[k]) == y[i]).mean()]), 1000)[:, 0]
+    rows = [dict(model=k, n=len(y), **base.summary(y, z[k], cuts[k]), accuracy_low=interval(k)[0], accuracy_high=interval(k)[1]) for k in z]
     return pd.DataFrame(rows), q.assign(**{k: z[k] for k in z})

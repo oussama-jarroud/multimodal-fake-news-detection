@@ -1,5 +1,6 @@
 # Generated and third-party data: never commit.
 /data/
+/handoff/
 /artifacts/
 /results/private/
 *.npy

@@ -1,6 +1,6 @@
-"""Portable v3 classifier for aligned, unit-length CLIP features. Only numpy and torch required.
+"""Portable Adapter-Large classifier for aligned, unit-length CLIP features. Only numpy and torch required.
 
-The vector length is stored in the checkpoint (768 for CLIP ViT-L/14). Same interface as the v1 and v2 bundles: load_bundle(folder) and score(model, text, image).
+The vector length is stored in the checkpoint (768 for CLIP ViT-L/14). Same interface as the Relation and Adapter-Base bundles: load_bundle(folder) and score(model, text, image).
 """
 from pathlib import Path
 import json
