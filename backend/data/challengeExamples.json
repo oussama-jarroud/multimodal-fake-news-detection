@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "provenance": "illustrative_fixture",
+    "fixture_model_version": "fixture-illustrative-v1",
+    "description": "Curated illustrative challenge set. Labels are known by construction: each image was generated for its original caption.",
+    "notes": "Model predictions are explicit fixture values, not measured outputs. Serve GET /api/challenge/examples or replace this file with verified pairs and real predictions."
+  },
+  "items": [
+    {
+      "id": "c01",
+      "photo": "flood-street",
+      "image_url": null,
+      "alt": "Two people wade through knee-deep brown floodwater between half-submerged cars on a street of brick terraced houses under a grey sky.",
+      "caption": "A burst water main floods a residential street, cutting supply to two hundred homes.",
+      "label": 1,
+      "label_source": "construction",
+      "original_caption": "Residents wade through floodwater on a terraced street after days of continuous rain.",
+      "context": "Generated to depict residents wading along a flooded terraced street after prolonged rain.",
+      "explanation": "Changes the cause. Nothing in the image establishes a burst main; the caption invents a specific, checkable claim.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 1,
+          "score": 0.84,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.284,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c02",
+      "photo": "square-gathering",
+      "image_url": null,
+      "alt": "A dense crowd fills a wide stone square at dusk, some holding blank cardboard placards, with a classical building lit behind them.",
+      "caption": "Demonstrators gather in the central square at dusk ahead of a vote on pension reform.",
+      "label": 0,
+      "label_source": "construction",
+      "original_caption": "Demonstrators gather in the central square at dusk ahead of a vote on pension reform.",
+      "context": "Generated to depict a dense crowd with placards gathered in a city square at dusk.",
+      "explanation": "The caption shown is the one written for this image.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -1.35,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.296,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c03",
+      "photo": "stadium-stand",
+      "image_url": null,
+      "alt": "Football supporters raise their arms in a floodlit stadium stand at night as red flare smoke drifts across them.",
+      "caption": "Police separate rival fans after clashes inside the stadium.",
+      "label": 1,
+      "label_source": "construction",
+      "original_caption": "Supporters light flares in the home stand as their club secures promotion.",
+      "context": "Generated to depict supporters lighting flares in a stadium stand during a night match.",
+      "explanation": "Turns celebration into violence. No police or rival group is visible.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 1,
+          "score": 1.47,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 1,
+          "score": -0.255,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c04",
+      "photo": "metro-platform",
+      "image_url": null,
+      "alt": "Commuters stand shoulder to shoulder on an underground metro platform as a train arrives with its headlights on.",
+      "caption": "Commuters crowd a metro platform during the morning rush hour.",
+      "label": 0,
+      "label_source": "construction",
+      "original_caption": "Commuters crowd a metro platform during the morning rush hour.",
+      "context": "Generated to depict an ordinary crowded metro platform during the morning rush hour.",
+      "explanation": "The caption shown is the one written for this image.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -0.88,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.309,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c05",
+      "photo": "smoke-road",
+      "image_url": null,
+      "alt": "A column of grey smoke rises behind dry golden hills under an orange sky while a single car drives along an empty country road.",
+      "caption": "Smoke rises from a controlled burn carried out by fire crews to reduce fuel loads.",
+      "label": 1,
+      "label_source": "construction",
+      "original_caption": "Smoke from a wildfire rises behind the hills as the fire spreads towards farmland.",
+      "context": "Generated to depict wildfire smoke rising behind hills beside a country road.",
+      "explanation": "Swaps an emergency for a routine operation. The image alone cannot separate the two, which makes it hard.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -0.12,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.297,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c06",
+      "photo": "press-pack",
+      "image_url": null,
+      "alt": "Seen from behind, a pack of photographers and reporters points cameras and microphones at an empty wooden lectern in a marble hallway.",
+      "caption": "Photographers and reporters await a statement in the corridor outside the chamber.",
+      "label": 0,
+      "label_source": "construction",
+      "original_caption": "Photographers and reporters await a statement in the corridor outside the chamber.",
+      "context": "Generated to depict reporters waiting for a statement at an empty lectern.",
+      "explanation": "The caption shown is the one written for this image.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -1.12,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 1,
+          "score": -0.259,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c07",
+      "photo": "city-race",
+      "image_url": null,
+      "alt": "A group of runners in plain clothing runs towards the camera along a wide avenue at dawn, with spectators behind barriers on both sides.",
+      "caption": "Crowds flee along the avenue after a security scare near the finish line.",
+      "label": 1,
+      "label_source": "construction",
+      "original_caption": "Runners make their way along the avenue in the early stages of the city marathon.",
+      "context": "Generated to depict runners in the early stages of a city road race at dawn.",
+      "explanation": "Turns a race into an emergency. Barriers, spectators and running form indicate an organised event.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 1,
+          "score": 1.64,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 1,
+          "score": -0.258,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c08",
+      "photo": "rain-crossing",
+      "image_url": null,
+      "alt": "Pedestrians with dark umbrellas cross a city street at night in heavy rain, with red tail lights reflected on the wet road.",
+      "caption": "Pedestrians cross a city street during an evening downpour.",
+      "label": 0,
+      "label_source": "construction",
+      "original_caption": "Pedestrians cross a city street during an evening downpour.",
+      "context": "Generated to depict pedestrians crossing a city street during an evening downpour.",
+      "explanation": "The caption shown is the one written for this image.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -2.34,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.322,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c09",
+      "photo": "coach-terminal",
+      "image_url": null,
+      "alt": "Families and older people with suitcases queue to board long-distance coaches at an open-air terminal while two staff in high-visibility vests assist.",
+      "caption": "Residents board evacuation coaches as the storm approaches the coast.",
+      "label": 1,
+      "label_source": "construction",
+      "original_caption": "Travellers queue for long-distance coaches at the start of the holiday weekend.",
+      "context": "Generated to depict travellers queueing for coaches at the start of a holiday weekend.",
+      "explanation": "Reframes travel as an evacuation. High-visibility vests and luggage make it believable, which is why it is hard.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -0.52,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.293,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    },
+    {
+      "id": "c10",
+      "photo": "dry-reservoir",
+      "image_url": null,
+      "alt": "A small wooden rowing boat rests on the deeply cracked mud of a dried reservoir, with a concrete dam and hills in the distance.",
+      "caption": "A boat lies stranded on the cracked bed of a reservoir after months without rain.",
+      "label": 0,
+      "label_source": "construction",
+      "original_caption": "A boat lies stranded on the cracked bed of a reservoir after months without rain.",
+      "context": "Generated to depict a boat stranded on the cracked bed of a reservoir during drought.",
+      "explanation": "The caption shown is the one written for this image.",
+      "predictions": {
+        "neural": {
+          "model": "compact_rank",
+          "prediction": 0,
+          "score": -2.58,
+          "threshold": 0.0,
+          "score_type": "logit"
+        },
+        "cosine": {
+          "model": "cosine",
+          "prediction": 0,
+          "score": -0.331,
+          "threshold": -0.262,
+          "score_type": "negative_cosine"
+        }
+      },
+      "provenance": "illustrative_fixture"
+    }
+  ]
+}

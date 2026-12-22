@@ -1,0 +1,2468 @@
+{
+  "meta": {
+    "provenance": "illustrative_fixture",
+    "fixture_model_version": "fixture-illustrative-v1",
+    "description": "Illustrative demonstration examples for CONTEXT. Photographs are synthetic and depict no documented event.",
+    "notes": "Every prediction in this file is an explicit fixture value written for demonstration. None is the output of a trained model. Replace this file, or connect the model server, to show real predictions.",
+    "score_conventions": {
+      "logit": "Raw classifier logit. Higher means greater predicted inconsistency. Decision: score > threshold.",
+      "negative_cosine": "Negative CLIP cosine similarity (-cos). Higher means lower image-text similarity. Decision: score > threshold."
+    }
+  },
+  "photos": [
+    {
+      "id": "flood-street",
+      "title": "Flooded street",
+      "subject": "Flooded infrastructure",
+      "alt": "Two people wade through knee-deep brown floodwater between half-submerged cars on a street of brick terraced houses under a grey sky.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict residents wading along a flooded terraced street after prolonged rain."
+    },
+    {
+      "id": "square-gathering",
+      "title": "Evening gathering",
+      "subject": "Public gatherings",
+      "alt": "A dense crowd fills a wide stone square at dusk, some holding blank cardboard placards, with a classical building lit behind them.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict a dense crowd with placards gathered in a city square at dusk."
+    },
+    {
+      "id": "stadium-stand",
+      "title": "Stadium stand",
+      "subject": "Sports events",
+      "alt": "Football supporters raise their arms in a floodlit stadium stand at night as red flare smoke drifts across them.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict supporters lighting flares in a stadium stand during a night match."
+    },
+    {
+      "id": "metro-platform",
+      "title": "Metro platform",
+      "subject": "Public transportation",
+      "alt": "Commuters stand shoulder to shoulder on an underground metro platform as a train arrives with its headlights on.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict an ordinary crowded metro platform during the morning rush hour."
+    },
+    {
+      "id": "smoke-road",
+      "title": "Smoke over the hills",
+      "subject": "Environmental events",
+      "alt": "A column of grey smoke rises behind dry golden hills under an orange sky while a single car drives along an empty country road.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict wildfire smoke rising behind hills beside a country road."
+    },
+    {
+      "id": "press-pack",
+      "title": "Press pack",
+      "subject": "Press photography",
+      "alt": "Seen from behind, a pack of photographers and reporters points cameras and microphones at an empty wooden lectern in a marble hallway.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict reporters waiting for a statement at an empty lectern."
+    },
+    {
+      "id": "rain-crossing",
+      "title": "Rain crossing",
+      "subject": "Urban streets",
+      "alt": "Pedestrians with dark umbrellas cross a city street at night in heavy rain, with red tail lights reflected on the wet road.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict pedestrians crossing a city street during an evening downpour."
+    },
+    {
+      "id": "dry-reservoir",
+      "title": "Dry reservoir",
+      "subject": "Environmental events",
+      "alt": "A small wooden rowing boat rests on the deeply cracked mud of a dried reservoir, with a concrete dam and hills in the distance.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict a boat stranded on the cracked bed of a reservoir during drought."
+    },
+    {
+      "id": "city-race",
+      "title": "City race",
+      "subject": "Sports events",
+      "alt": "A group of runners in plain clothing runs towards the camera along a wide avenue at dawn, with spectators behind barriers on both sides.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict runners in the early stages of a city road race at dawn."
+    },
+    {
+      "id": "coach-terminal",
+      "title": "Coach terminal",
+      "subject": "Public transportation",
+      "alt": "Families and older people with suitcases queue to board long-distance coaches at an open-air terminal while two staff in high-visibility vests assist.",
+      "width": 1536,
+      "height": 1024,
+      "provenance": "synthetic_illustrative",
+      "credit": "Synthetic illustrative image generated for this demonstration. It depicts no documented event, place or person.",
+      "construction_note": "Generated to depict travellers queueing for coaches at the start of a holiday weekend."
+    }
+  ],
+  "examples": [
+    {
+      "id": "ex-flood-street",
+      "photo": "flood-street",
+      "featured": true,
+      "context": "Generated to depict residents wading along a flooded terraced street after prolonged rain. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "flood-street-a",
+          "label": "A",
+          "text": "Residents wade through floodwater on a terraced street after days of continuous rain.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -2.1,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.301,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -2.1,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "flood-street-b",
+          "label": "B",
+          "text": "A burst water main floods a residential street, cutting supply to two hundred homes.",
+          "relation": "misleading",
+          "note": "Changes the cause. Nothing in the image establishes a burst main; the caption invents a specific, checkable claim.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.84,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.284,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.84,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "flood-street-c",
+          "label": "C",
+          "text": "Volunteers return to homes in a coastal village a week after a tidal surge.",
+          "relation": "misleading",
+          "note": "Changes the event, the place and the time. The people are wading, not returning, and the setting is an inland street.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.92,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.243,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.92,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-square-gathering",
+      "photo": "square-gathering",
+      "featured": true,
+      "context": "Generated to depict a dense crowd with placards gathered in a city square at dusk. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "square-gathering-a",
+          "label": "A",
+          "text": "Mourners gather in the central square for a candlelit vigil after the factory fire.",
+          "relation": "misleading",
+          "note": "Reframes the gathering as mourning. Glowing phone screens read as candles; the placards do not fit a vigil.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.42,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.278,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.42,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "square-gathering-b",
+          "label": "B",
+          "text": "Demonstrators gather in the central square at dusk ahead of a vote on pension reform.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -1.35,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.296,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -1.35,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "square-gathering-c",
+          "label": "C",
+          "text": "Supporters celebrate in the square as election results are announced.",
+          "relation": "misleading",
+          "note": "Changes the mood and the event. The crowd is still and dense, not celebrating.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.18,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.251,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.18,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-stadium-stand",
+      "photo": "stadium-stand",
+      "featured": false,
+      "context": "Generated to depict supporters lighting flares in a stadium stand during a night match. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "stadium-stand-a",
+          "label": "A",
+          "text": "Supporters light flares in the home stand as their club secures promotion.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -1.62,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.288,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -1.62,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "stadium-stand-b",
+          "label": "B",
+          "text": "Police separate rival fans after clashes inside the stadium.",
+          "relation": "misleading",
+          "note": "Turns celebration into violence. No police or rival group is visible.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.47,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.255,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.47,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "stadium-stand-c",
+          "label": "C",
+          "text": "Fans hold a minute's silence before kick-off.",
+          "relation": "misleading",
+          "note": "Contradicts the scene: raised arms and flares do not match a silence.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 2.64,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.232,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 2.64,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-metro-platform",
+      "photo": "metro-platform",
+      "featured": false,
+      "context": "Generated to depict an ordinary crowded metro platform during the morning rush hour. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "metro-platform-a",
+          "label": "A",
+          "text": "Commuters crowd a metro platform during the morning rush hour.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.88,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.309,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.88,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "metro-platform-b",
+          "label": "B",
+          "text": "Passengers are stranded on platforms as a transport strike halts services across the city.",
+          "relation": "misleading",
+          "note": "Invents a disruption. A train is arriving, which contradicts a halted service.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.31,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.291,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.31,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "metro-platform-c",
+          "label": "C",
+          "text": "Commuters are evacuated from a station after a security alert.",
+          "relation": "misleading",
+          "note": "Invents an emergency. The crowd is waiting calmly, not leaving.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.05,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.27,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.05,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-smoke-road",
+      "photo": "smoke-road",
+      "featured": false,
+      "context": "Generated to depict wildfire smoke rising behind hills beside a country road. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "smoke-road-a",
+          "label": "A",
+          "text": "Smoke from a wildfire rises behind the hills as the fire spreads towards farmland.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -1.95,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.318,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -1.95,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "smoke-road-b",
+          "label": "B",
+          "text": "Smoke rises from a controlled burn carried out by fire crews to reduce fuel loads.",
+          "relation": "misleading",
+          "note": "Swaps an emergency for a routine operation. The image alone cannot separate the two, which makes it hard.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.12,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.297,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.12,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "smoke-road-c",
+          "label": "C",
+          "text": "Ash clouds drift over the valley after a volcanic eruption.",
+          "relation": "misleading",
+          "note": "Changes the phenomenon entirely. There is no volcano and the plume is wildfire smoke.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.96,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.249,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.96,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-press-pack",
+      "photo": "press-pack",
+      "featured": false,
+      "context": "Generated to depict reporters waiting for a statement at an empty lectern. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "press-pack-a",
+          "label": "A",
+          "text": "Photographers and reporters await a statement in the corridor outside the chamber.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -1.12,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.259,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -1.12,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "press-pack-b",
+          "label": "B",
+          "text": "Journalists gather as the minister announces her resignation.",
+          "relation": "misleading",
+          "note": "Adds a person and an outcome. The lectern is empty, so the announcement is not shown.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.67,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.281,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.67,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "press-pack-c",
+          "label": "C",
+          "text": "Photographers crowd the red carpet at a film premiere.",
+          "relation": "misleading",
+          "note": "Changes the event and the setting. A marble corridor is not a red carpet.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 2.21,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.238,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 2.21,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-rain-crossing",
+      "photo": "rain-crossing",
+      "featured": false,
+      "context": "Generated to depict pedestrians crossing a city street during an evening downpour. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "rain-crossing-a",
+          "label": "A",
+          "text": "Pedestrians cross a city street during an evening downpour.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -2.34,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.322,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -2.34,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "rain-crossing-b",
+          "label": "B",
+          "text": "Residents flee as flash floods sweep through the city centre.",
+          "relation": "misleading",
+          "note": "Exaggerates the event. The road is wet, not flooded, and people are walking.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.38,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.257,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.38,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "rain-crossing-c",
+          "label": "C",
+          "text": "Shoppers crowd the high street on the first night of the winter sales.",
+          "relation": "misleading",
+          "note": "Plausible setting, wrong occasion. There is no visible shopping crowd.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.21,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.283,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.21,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-dry-reservoir",
+      "photo": "dry-reservoir",
+      "featured": false,
+      "context": "Generated to depict a boat stranded on the cracked bed of a reservoir during drought. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "dry-reservoir-a",
+          "label": "A",
+          "text": "A boat lies stranded on the cracked bed of a reservoir after months without rain.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -2.58,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.331,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -2.58,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "dry-reservoir-b",
+          "label": "B",
+          "text": "The reservoir is drained for scheduled maintenance work on the dam.",
+          "relation": "misleading",
+          "note": "Offers a different cause for the same scene. Only the caption decides between drought and maintenance.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.46,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.305,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.46,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "dry-reservoir-c",
+          "label": "C",
+          "text": "Fishing boats wait on the shore as the lake freezes over.",
+          "relation": "misleading",
+          "note": "Contradicts the scene: harsh sun and cracked mud, not ice.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 2.87,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.228,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 2.87,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-city-race",
+      "photo": "city-race",
+      "featured": false,
+      "context": "Generated to depict runners in the early stages of a city road race at dawn. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "city-race-a",
+          "label": "A",
+          "text": "Runners make their way along the avenue in the early stages of the city marathon.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -1.77,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.304,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -1.77,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "city-race-b",
+          "label": "B",
+          "text": "Crowds flee along the avenue after a security scare near the finish line.",
+          "relation": "misleading",
+          "note": "Turns a race into an emergency. Barriers, spectators and running form indicate an organised event.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.64,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.258,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.64,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "city-race-c",
+          "label": "C",
+          "text": "Thousands march along the avenue in a climate protest.",
+          "relation": "misleading",
+          "note": "Changes the activity. The people are running in sportswear, not marching.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.21,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.255,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.21,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ex-coach-terminal",
+      "photo": "coach-terminal",
+      "featured": true,
+      "context": "Generated to depict travellers queueing for coaches at the start of a holiday weekend. The original caption was written for it; the others were written for different situations.",
+      "captions": [
+        {
+          "id": "coach-terminal-a",
+          "label": "A",
+          "text": "Fans board coaches to travel to the cup final.",
+          "relation": "misleading",
+          "note": "Changes who is travelling and why. Families with suitcases do not suggest supporters.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.73,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.276,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.73,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "coach-terminal-b",
+          "label": "B",
+          "text": "Residents board evacuation coaches as the storm approaches the coast.",
+          "relation": "misleading",
+          "note": "Reframes travel as an evacuation. High-visibility vests and luggage make it believable, which is why it is hard.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.52,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.293,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.52,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "id": "coach-terminal-c",
+          "label": "C",
+          "text": "Travellers queue for long-distance coaches at the start of the holiday weekend.",
+          "relation": "original",
+          "note": "Written for this image when the fixture was built.",
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.95,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.297,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.95,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    }
+  ],
+  "playground": [
+    {
+      "photo": "square-gathering",
+      "reference": {
+        "text": "Demonstrators gather in the central square on Thursday evening ahead of a vote on pension reform.",
+        "fixture": {
+          "primary_model": "compact_rank",
+          "prediction": 0,
+          "decision": "no_mismatch",
+          "score": -1.42,
+          "threshold": 0.0,
+          "score_type": "logit",
+          "calibrated_probability": null,
+          "models": [
+            {
+              "name": "cosine",
+              "score": -0.294,
+              "threshold": -0.262,
+              "prediction": 0,
+              "score_type": "negative_cosine"
+            },
+            {
+              "name": "compact_rank",
+              "score": -1.42,
+              "threshold": 0.0,
+              "prediction": 0,
+              "score_type": "logit"
+            }
+          ],
+          "model_version": "fixture-illustrative-v1",
+          "processing_time_ms": null
+        }
+      },
+      "facets": {
+        "person": "Demonstrators",
+        "action": "gather",
+        "location": "in the central square",
+        "date": "on Thursday evening",
+        "event": "ahead of a vote on pension reform"
+      },
+      "suggestions": {
+        "person": [
+          "Mourners",
+          "Football supporters"
+        ],
+        "action": [
+          "clash with police"
+        ],
+        "location": [
+          "outside the national stadium"
+        ],
+        "date": [
+          "on New Year's Eve"
+        ],
+        "event": [
+          "to celebrate the national team's victory",
+          "for a candlelit vigil after the factory fire"
+        ]
+      },
+      "initial": [
+        "event:0",
+        "location:0"
+      ],
+      "variants": [
+        {
+          "text": "Mourners gather in the central square on Thursday evening ahead of a vote on pension reform.",
+          "change": {
+            "facet": "person",
+            "from": "Demonstrators",
+            "to": "Mourners"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.36,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.281,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.36,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Football supporters gather in the central square on Thursday evening ahead of a vote on pension reform.",
+          "change": {
+            "facet": "person",
+            "from": "Demonstrators",
+            "to": "Football supporters"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.88,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.27,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.88,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Demonstrators clash with police in the central square on Thursday evening ahead of a vote on pension reform.",
+          "change": {
+            "facet": "action",
+            "from": "gather",
+            "to": "clash with police"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.42,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.266,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.42,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Demonstrators gather outside the national stadium on Thursday evening ahead of a vote on pension reform.",
+          "change": {
+            "facet": "location",
+            "from": "in the central square",
+            "to": "outside the national stadium"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.95,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.283,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.95,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Demonstrators gather in the central square on New Year's Eve ahead of a vote on pension reform.",
+          "change": {
+            "facet": "date",
+            "from": "on Thursday evening",
+            "to": "on New Year's Eve"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.62,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.29,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.62,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Demonstrators gather in the central square on Thursday evening to celebrate the national team's victory.",
+          "change": {
+            "facet": "event",
+            "from": "ahead of a vote on pension reform",
+            "to": "to celebrate the national team's victory"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.18,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.251,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.18,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Demonstrators gather in the central square on Thursday evening for a candlelit vigil after the factory fire.",
+          "change": {
+            "facet": "event",
+            "from": "ahead of a vote on pension reform",
+            "to": "for a candlelit vigil after the factory fire"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.4,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.279,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.4,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "photo": "flood-street",
+      "reference": {
+        "text": "Residents wade through floodwater on a terraced street on Sunday morning after the river burst its banks.",
+        "fixture": {
+          "primary_model": "compact_rank",
+          "prediction": 0,
+          "decision": "no_mismatch",
+          "score": -2.02,
+          "threshold": 0.0,
+          "score_type": "logit",
+          "calibrated_probability": null,
+          "models": [
+            {
+              "name": "cosine",
+              "score": -0.303,
+              "threshold": -0.262,
+              "prediction": 0,
+              "score_type": "negative_cosine"
+            },
+            {
+              "name": "compact_rank",
+              "score": -2.02,
+              "threshold": 0.0,
+              "prediction": 0,
+              "score_type": "logit"
+            }
+          ],
+          "model_version": "fixture-illustrative-v1",
+          "processing_time_ms": null
+        }
+      },
+      "facets": {
+        "person": "Residents",
+        "action": "wade through floodwater",
+        "location": "on a terraced street",
+        "date": "on Sunday morning",
+        "event": "after the river burst its banks"
+      },
+      "suggestions": {
+        "person": [
+          "Rescue workers",
+          "Tourists"
+        ],
+        "action": [
+          "build sandbag walls"
+        ],
+        "location": [
+          "in the airport terminal"
+        ],
+        "date": [
+          "during the summer heatwave"
+        ],
+        "event": [
+          "after a water main burst",
+          "during the annual street festival"
+        ]
+      },
+      "initial": [
+        "event:0",
+        "date:0"
+      ],
+      "variants": [
+        {
+          "text": "Rescue workers wade through floodwater on a terraced street on Sunday morning after the river burst its banks.",
+          "change": {
+            "facet": "person",
+            "from": "Residents",
+            "to": "Rescue workers"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.64,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.298,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.64,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Tourists wade through floodwater on a terraced street on Sunday morning after the river burst its banks.",
+          "change": {
+            "facet": "person",
+            "from": "Residents",
+            "to": "Tourists"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.91,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.276,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.91,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Residents build sandbag walls on a terraced street on Sunday morning after the river burst its banks.",
+          "change": {
+            "facet": "action",
+            "from": "wade through floodwater",
+            "to": "build sandbag walls"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.33,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.262,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.33,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Residents wade through floodwater in the airport terminal on Sunday morning after the river burst its banks.",
+          "change": {
+            "facet": "location",
+            "from": "on a terraced street",
+            "to": "in the airport terminal"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 2.12,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.241,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 2.12,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Residents wade through floodwater on a terraced street during the summer heatwave after the river burst its banks.",
+          "change": {
+            "facet": "date",
+            "from": "on Sunday morning",
+            "to": "during the summer heatwave"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.74,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.252,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.74,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Residents wade through floodwater on a terraced street on Sunday morning after a water main burst.",
+          "change": {
+            "facet": "event",
+            "from": "after the river burst its banks",
+            "to": "after a water main burst"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.81,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.286,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.81,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Residents wade through floodwater on a terraced street on Sunday morning during the annual street festival.",
+          "change": {
+            "facet": "event",
+            "from": "after the river burst its banks",
+            "to": "during the annual street festival"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.96,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.247,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.96,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "photo": "coach-terminal",
+      "reference": {
+        "text": "Travellers queue for long-distance coaches at the central bus station on Friday morning at the start of the holiday weekend.",
+        "fixture": {
+          "primary_model": "compact_rank",
+          "prediction": 0,
+          "decision": "no_mismatch",
+          "score": -0.91,
+          "threshold": 0.0,
+          "score_type": "logit",
+          "calibrated_probability": null,
+          "models": [
+            {
+              "name": "cosine",
+              "score": -0.296,
+              "threshold": -0.262,
+              "prediction": 0,
+              "score_type": "negative_cosine"
+            },
+            {
+              "name": "compact_rank",
+              "score": -0.91,
+              "threshold": 0.0,
+              "prediction": 0,
+              "score_type": "logit"
+            }
+          ],
+          "model_version": "fixture-illustrative-v1",
+          "processing_time_ms": null
+        }
+      },
+      "facets": {
+        "person": "Travellers",
+        "action": "queue for long-distance coaches",
+        "location": "at the central bus station",
+        "date": "on Friday morning",
+        "event": "at the start of the holiday weekend"
+      },
+      "suggestions": {
+        "person": [
+          "Evacuees",
+          "Football fans"
+        ],
+        "action": [
+          "are turned away from coaches"
+        ],
+        "location": [
+          "at the border crossing"
+        ],
+        "date": [
+          "hours before the storm made landfall"
+        ],
+        "event": [
+          "as the evacuation order takes effect",
+          "on the way to the cup final"
+        ]
+      },
+      "initial": [
+        "event:0",
+        "person:0"
+      ],
+      "variants": [
+        {
+          "text": "Evacuees queue for long-distance coaches at the central bus station on Friday morning at the start of the holiday weekend.",
+          "change": {
+            "facet": "person",
+            "from": "Travellers",
+            "to": "Evacuees"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.38,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.292,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.38,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Football fans queue for long-distance coaches at the central bus station on Friday morning at the start of the holiday weekend.",
+          "change": {
+            "facet": "person",
+            "from": "Travellers",
+            "to": "Football fans"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.69,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.277,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.69,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Travellers are turned away from coaches at the central bus station on Friday morning at the start of the holiday weekend.",
+          "change": {
+            "facet": "action",
+            "from": "queue for long-distance coaches",
+            "to": "are turned away from coaches"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.88,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.271,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.88,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Travellers queue for long-distance coaches at the border crossing on Friday morning at the start of the holiday weekend.",
+          "change": {
+            "facet": "location",
+            "from": "at the central bus station",
+            "to": "at the border crossing"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.57,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.284,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.57,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Travellers queue for long-distance coaches at the central bus station hours before the storm made landfall at the start of the holiday weekend.",
+          "change": {
+            "facet": "date",
+            "from": "on Friday morning",
+            "to": "hours before the storm made landfall"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.21,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.289,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.21,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Travellers queue for long-distance coaches at the central bus station on Friday morning as the evacuation order takes effect.",
+          "change": {
+            "facet": "event",
+            "from": "at the start of the holiday weekend",
+            "to": "as the evacuation order takes effect"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.44,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.291,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.44,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "Travellers queue for long-distance coaches at the central bus station on Friday morning on the way to the cup final.",
+          "change": {
+            "facet": "event",
+            "from": "at the start of the holiday weekend",
+            "to": "on the way to the cup final"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.74,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.275,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.74,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "photo": "smoke-road",
+      "reference": {
+        "text": "A motorist drives past smoke rising behind the hills near the coastal road on Tuesday afternoon as a wildfire spreads towards farmland.",
+        "fixture": {
+          "primary_model": "compact_rank",
+          "prediction": 0,
+          "decision": "no_mismatch",
+          "score": -1.88,
+          "threshold": 0.0,
+          "score_type": "logit",
+          "calibrated_probability": null,
+          "models": [
+            {
+              "name": "cosine",
+              "score": -0.316,
+              "threshold": -0.262,
+              "prediction": 0,
+              "score_type": "negative_cosine"
+            },
+            {
+              "name": "compact_rank",
+              "score": -1.88,
+              "threshold": 0.0,
+              "prediction": 0,
+              "score_type": "logit"
+            }
+          ],
+          "model_version": "fixture-illustrative-v1",
+          "processing_time_ms": null
+        }
+      },
+      "facets": {
+        "person": "A motorist",
+        "action": "drives past smoke rising behind the hills",
+        "location": "near the coastal road",
+        "date": "on Tuesday afternoon",
+        "event": "as a wildfire spreads towards farmland"
+      },
+      "suggestions": {
+        "person": [
+          "A fire engine",
+          "A cyclist"
+        ],
+        "action": [
+          "flees from flames on the hillside"
+        ],
+        "location": [
+          "on the outskirts of the capital"
+        ],
+        "date": [
+          "during last winter's snowfall"
+        ],
+        "event": [
+          "as fire crews carry out a controlled burn",
+          "after a volcanic eruption"
+        ]
+      },
+      "initial": [
+        "event:0",
+        "date:0"
+      ],
+      "variants": [
+        {
+          "text": "A fire engine drives past smoke rising behind the hills near the coastal road on Tuesday afternoon as a wildfire spreads towards farmland.",
+          "change": {
+            "facet": "person",
+            "from": "A motorist",
+            "to": "A fire engine"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -1.51,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.311,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -1.51,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "A cyclist drives past smoke rising behind the hills near the coastal road on Tuesday afternoon as a wildfire spreads towards farmland.",
+          "change": {
+            "facet": "person",
+            "from": "A motorist",
+            "to": "A cyclist"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.97,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.301,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.97,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "A motorist flees from flames on the hillside near the coastal road on Tuesday afternoon as a wildfire spreads towards farmland.",
+          "change": {
+            "facet": "action",
+            "from": "drives past smoke rising behind the hills",
+            "to": "flees from flames on the hillside"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.79,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.274,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.79,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "A motorist drives past smoke rising behind the hills on the outskirts of the capital on Tuesday afternoon as a wildfire spreads towards farmland.",
+          "change": {
+            "facet": "location",
+            "from": "near the coastal road",
+            "to": "on the outskirts of the capital"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 0.33,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.287,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 0.33,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "A motorist drives past smoke rising behind the hills near the coastal road during last winter's snowfall as a wildfire spreads towards farmland.",
+          "change": {
+            "facet": "date",
+            "from": "on Tuesday afternoon",
+            "to": "during last winter's snowfall"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 2.41,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.236,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 2.41,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "A motorist drives past smoke rising behind the hills near the coastal road on Tuesday afternoon as fire crews carry out a controlled burn.",
+          "change": {
+            "facet": "event",
+            "from": "as a wildfire spreads towards farmland",
+            "to": "as fire crews carry out a controlled burn"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 0,
+            "decision": "no_mismatch",
+            "score": -0.18,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.299,
+                "threshold": -0.262,
+                "prediction": 0,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": -0.18,
+                "threshold": 0.0,
+                "prediction": 0,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        },
+        {
+          "text": "A motorist drives past smoke rising behind the hills near the coastal road on Tuesday afternoon after a volcanic eruption.",
+          "change": {
+            "facet": "event",
+            "from": "as a wildfire spreads towards farmland",
+            "to": "after a volcanic eruption"
+          },
+          "fixture": {
+            "primary_model": "compact_rank",
+            "prediction": 1,
+            "decision": "potential_mismatch",
+            "score": 1.02,
+            "threshold": 0.0,
+            "score_type": "logit",
+            "calibrated_probability": null,
+            "models": [
+              {
+                "name": "cosine",
+                "score": -0.248,
+                "threshold": -0.262,
+                "prediction": 1,
+                "score_type": "negative_cosine"
+              },
+              {
+                "name": "compact_rank",
+                "score": 1.02,
+                "threshold": 0.0,
+                "prediction": 1,
+                "score_type": "logit"
+              }
+            ],
+            "model_version": "fixture-illustrative-v1",
+            "processing_time_ms": null
+          }
+        }
+      ]
+    }
+  ]
+}
