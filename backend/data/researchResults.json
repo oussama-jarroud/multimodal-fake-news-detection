@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "title": "Beyond Shortcuts — research results",
+    "provenance": "verified",
+    "version": "validation-baselines",
+    "updated": null,
+    "notes": "Verified values supplied by the research team. Neural classifier results have not been supplied yet; their sections show empty states until this file or GET /api/research/results provides them. Official test results are only displayed when served by the backend."
+  },
+  "dataset": {
+    "name": "NewsCLIPpings",
+    "variant": "Merged / Balanced",
+    "total": 85360,
+    "splits": {
+      "train": 71072,
+      "validation": 7024,
+      "test": 7264
+    },
+    "caption_groups": 42680,
+    "text_embedding_dim": 512,
+    "image_embedding_dim": 512,
+    "encoder": "Frozen CLIP",
+    "labels": [
+      {
+        "value": 0,
+        "name": "Pristine"
+      },
+      {
+        "value": 1,
+        "name": "Falsified"
+      }
+    ]
+  },
+  "baselines": [
+    {
+      "id": "cosine_val_acc",
+      "label": "CLIP cosine",
+      "metric": "accuracy",
+      "value": 0.6446,
+      "split": "validation",
+      "kind": "baseline",
+      "note": "Validation accuracy of the cosine-similarity baseline."
+    },
+    {
+      "id": "cosine_val_auc",
+      "label": "CLIP cosine",
+      "metric": "roc_auc",
+      "value": 0.7128,
+      "split": "validation",
+      "kind": "baseline",
+      "note": "Threshold-free ranking quality of the cosine score."
+    },
+    {
+      "id": "cosine_paired_rank",
+      "label": "CLIP cosine",
+      "metric": "paired_ranking_accuracy",
+      "value": 0.594,
+      "split": "validation",
+      "kind": "baseline",
+      "note": "Share of caption groups where the falsified pairing receives the higher mismatch score."
+    },
+    {
+      "id": "publisher_only",
+      "label": "Publisher only",
+      "metric": "accuracy",
+      "value": 0.7652,
+      "split": "validation",
+      "kind": "diagnostic_shortcut",
+      "note": "Diagnostic shortcut control. Not an eligible deployment model."
+    },
+    {
+      "id": "strategy0_cosine",
+      "label": "Strategy 0",
+      "metric": "accuracy",
+      "value": 0.4972,
+      "split": "validation",
+      "kind": "strategy",
+      "strategy": 0,
+      "note": "Cosine accuracy on pairs built with construction strategy 0."
+    },
+    {
+      "id": "strategy1_cosine",
+      "label": "Strategy 1",
+      "metric": "accuracy",
+      "value": 0.828,
+      "split": "validation",
+      "kind": "strategy",
+      "strategy": 1,
+      "note": "Cosine accuracy on pairs built with construction strategy 1."
+    }
+  ],
+  "strategies": [
+    {
+      "id": 0,
+      "label": null
+    },
+    {
+      "id": 1,
+      "label": null
+    }
+  ],
+  "models": [
+    {
+      "id": "cosine",
+      "name": "CLIP Cosine",
+      "short": "Cosine",
+      "family": "baseline",
+      "role": "baseline",
+      "trainable_parameters": 0,
+      "description": "Negative cosine similarity between frozen CLIP image and text embeddings, compared against a decision threshold. No trainable weights."
+    },
+    {
+      "id": "image_only",
+      "name": "Image-only MLP",
+      "short": "Image-only",
+      "family": "mlp",
+      "role": "control",
+      "trainable_parameters": null,
+      "description": "Classifier that sees the image embedding only. A shortcut control: it cannot measure image-caption consistency."
+    },
+    {
+      "id": "concat04",
+      "name": "Concat04 MLP",
+      "short": "Concat04",
+      "family": "mlp",
+      "role": "candidate",
+      "trainable_parameters": null,
+      "description": "MLP over concatenated image and text embeddings (configuration 04)."
+    },
+    {
+      "id": "compact",
+      "name": "Compact MLP",
+      "short": "Compact",
+      "family": "mlp",
+      "role": "candidate",
+      "trainable_parameters": null,
+      "description": "Compact MLP classifier over joint image-text embedding features, trained with binary cross-entropy."
+    },
+    {
+      "id": "relation",
+      "name": "Relation MLP",
+      "short": "Relation",
+      "family": "mlp",
+      "role": "candidate",
+      "trainable_parameters": null,
+      "description": "MLP using relation features computed between the image and text embeddings."
+    },
+    {
+      "id": "compact_rank",
+      "name": "Compact Ranking MLP",
+      "short": "Compact Rank",
+      "family": "ranking",
+      "role": "candidate",
+      "trainable_parameters": null,
+      "description": "Compact MLP trained with binary cross-entropy plus a paired margin ranking loss over caption groups."
+    }
+  ],
+  "results": [
+    {
+      "model": "cosine",
+      "split": "validation",
+      "metrics": {
+        "accuracy": 0.6446,
+        "macro_f1": null,
+        "precision": null,
+        "recall": null,
+        "roc_auc": 0.7128,
+        "average_precision": null,
+        "paired_ranking_accuracy": 0.594
+      },
+      "std": null,
+      "seeds": null
+    }
+  ],
+  "training_history": [],
+  "ablation": null,
+  "robustness": [
+    {
+      "model": "cosine",
+      "evaluation": "standard",
+      "strategy": null,
+      "metric": "accuracy",
+      "value": 0.6446,
+      "split": "validation"
+    },
+    {
+      "model": "cosine",
+      "evaluation": "strategy_subset",
+      "strategy": 0,
+      "metric": "accuracy",
+      "value": 0.4972,
+      "split": "validation"
+    },
+    {
+      "model": "cosine",
+      "evaluation": "strategy_subset",
+      "strategy": 1,
+      "metric": "accuracy",
+      "value": 0.828,
+      "split": "validation"
+    }
+  ],
+  "bootstrap": [],
+  "confusion": [],
+  "examples": []
+}

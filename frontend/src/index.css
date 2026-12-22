@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+@import './styles/editorial.css';
+@import './styles/print.css';
+
+/*
+ * CONTEXT. design tokens
+ * Paper for reading and working, ink for looking. Vermilion marks the claim,
+ * forest marks consistency. Both are used sparingly.
+ */
+@theme {
+  --color-paper: #f5f3ee;
+  --color-paper-2: #eceae4;
+  --color-ink: #171717;
+  --color-graphite: #202020;
+  --color-vermilion: #e54b32;
+  --color-vermilion-ink: #b93a24;
+  --color-forest: #27634d;
+  --color-muted: #77756f;
+  --color-quiet: #63615b;
+  --color-line: #dad8d2;
+  --color-ash: #a6a39c;
+  --color-night: #2c2c2b;
+
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --breakpoint-3xl: 120rem;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-vermilion);
+    color: #fff;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab'], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+.action { background:#171717;color:white;padding:14px 22px;cursor:pointer;border-radius:4px }
+.action:hover {background:#b93a24}
+.action:disabled {opacity:.45;cursor:default}

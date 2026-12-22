@@ -1,28 +1,30 @@
-# Generated and third-party data: never commit.
-/data/
-/artifacts/
-/results/private/
-*.npy
-*.npz
-*.pkl
-*.pickle
-*.pt
-*.pth
-*.safetensors
-*.parquet
-*.tsv
-*.zip
-*.tar
-*.tar.gz
-# Environments, credentials and Python/Jupyter caches
-.venv/
-venv/
+# Python
+**/.venv/
+**/__pycache__/
+*.pyc
+
+# Frontend
+**/node_modules/
+**/dist/
+
+# Local configuration
 .env
 .env.*
 !.env.example
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-.pytest_cache/
-.DS_Store
-.vscode/
+
+# Model weights
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+
+# Local models and caches
+backend/models/
+backend/.cache/
+backend/clip_local/
+
+# Generated data
+*.npy
+*.npz
+*.zip
